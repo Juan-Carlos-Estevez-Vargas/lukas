@@ -24,7 +24,7 @@ no crece y todo pasa por una sola limpieza de datos personales (`packages/domain
 ### Embudo de activación
 
 `app_opened` → `signed_in` → `onboarding_completed` → `first_movement` → `movement_created` →
-`premium_viewed` → `premium_started`. Además está `feedback_sent`. En PostHog se arma un
+`premium_viewed` → `premium_started`. Además están `feedback_sent` y `tour_finished` (con `skipped` y `slide`: si saltó el recorrido y en qué lámina). En PostHog se arma un
 _Funnel_ con esos pasos.
 
 ### Feature flags

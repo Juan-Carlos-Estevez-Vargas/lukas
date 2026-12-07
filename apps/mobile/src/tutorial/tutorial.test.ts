@@ -14,11 +14,16 @@ import {
   removeSampleData,
 } from "../onboarding/onboarding";
 import {
+  EMPTY_TUTORIAL,
   hideChecklist,
   markStep,
   markTipSeen,
+  markTourSeen,
   readTutorial,
   restartTutorial,
+  shouldShowTour,
+  TOUR_SLIDES,
+  tourPosition,
   tutorialProgress,
 } from "./tutorial";
 
@@ -110,22 +115,67 @@ describe("primeros pasos", () => {
     await markTipSeen(db, "budgets");
     await markTipSeen(db, "budgets");
     await hideChecklist(db);
-    expect(await readTutorial(db)).toEqual({ marked: [], seenTips: ["budgets"], hidden: true });
+    expect(await readTutorial(db)).toEqual({
+      marked: [],
+      seenTips: ["budgets"],
+      hidden: true,
+      tourSeen: false,
+    });
     expect((await tutorialProgress(db, { lockOn: false })).visible).toBe(false);
 
     await restartTutorial(db);
-    expect(await readTutorial(db)).toEqual({ marked: [], seenTips: [], hidden: false });
+    expect(await readTutorial(db)).toEqual(EMPTY_TUTORIAL);
   });
 
   it("un estado dañado cuenta como tutorial nuevo y descarta valores desconocidos", async () => {
     const { db } = await onboarded(false);
     const prefs = sqlitePreferences(db);
     await prefs.set("tutorial.state", "{no es json");
-    expect(await readTutorial(db)).toEqual({ marked: [], seenTips: [], hidden: false });
+    expect(await readTutorial(db)).toEqual(EMPTY_TUTORIAL);
     await prefs.set(
       "tutorial.state",
       JSON.stringify({ marked: ["backup", "hackear"], seenTips: "x", hidden: "sí" }),
     );
-    expect(await readTutorial(db)).toEqual({ marked: ["backup"], seenTips: [], hidden: false });
+    expect(await readTutorial(db)).toEqual({ ...EMPTY_TUTORIAL, marked: ["backup"] });
+  });
+});
+
+describe("recorrido guiado", () => {
+  it("se abre solo una vez: al terminarlo o saltarlo ya no vuelve", async () => {
+    const { db } = await onboarded(false);
+    expect(await shouldShowTour(db)).toBe(true);
+    await markTourSeen(db);
+    expect(await shouldShowTour(db)).toBe(false);
+    expect((await readTutorial(db)).tourSeen).toBe(true);
+  });
+
+  it("ver el tutorial otra vez lo vuelve a abrir sin borrar lo hecho", async () => {
+    const { db } = await onboarded(false);
+    await markStep(db, "backup");
+    await markTourSeen(db);
+    await restartTutorial(db);
+    expect(await shouldShowTour(db)).toBe(true);
+    expect((await readTutorial(db)).marked).toEqual(["backup"]);
+  });
+
+  it("un valor raro en tourSeen cuenta como no visto", async () => {
+    const { db } = await onboarded(false);
+    await sqlitePreferences(db).set("tutorial.state", JSON.stringify({ tourSeen: "sí" }));
+    expect(await shouldShowTour(db)).toBe(true);
+  });
+
+  it("recorre las láminas en orden y acota la posición", () => {
+    const total = TOUR_SLIDES.length;
+    expect(tourPosition(0)).toEqual({
+      slide: "welcome",
+      index: 0,
+      total,
+      first: true,
+      last: false,
+    });
+    expect(tourPosition(total - 1)).toMatchObject({ slide: "privacy", first: false, last: true });
+    expect(tourPosition(-3).index).toBe(0);
+    expect(tourPosition(99).index).toBe(total - 1);
+    expect(tourPosition(2.7).slide).toBe("movements");
   });
 });

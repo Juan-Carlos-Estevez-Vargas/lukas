@@ -23,14 +23,38 @@ export const TUTORIAL_TIPS = [
 ] as const;
 export type TutorialTip = (typeof TUTORIAL_TIPS)[number];
 
-/** Lo que se guarda: pasos marcados a mano, consejos vistos y si se ocultó la lista. */
+/**
+ * Láminas del recorrido guiado: se muestran una vez al terminar el onboarding y se pueden saltar.
+ * Cada una presenta una parte de la app y, si aplica, a dónde ir para usarla.
+ */
+export const TOUR_SLIDES = [
+  "welcome",
+  "summary",
+  "movements",
+  "budgets",
+  "reports",
+  "assistant",
+  "privacy",
+] as const;
+export type TourSlide = (typeof TOUR_SLIDES)[number];
+
+/**
+ * Lo que se guarda: pasos marcados a mano, consejos vistos, si se ocultó la lista y si ya se vio
+ * (o se saltó) el recorrido.
+ */
 export interface TutorialState {
   readonly marked: readonly TutorialStep[];
   readonly seenTips: readonly TutorialTip[];
   readonly hidden: boolean;
+  readonly tourSeen: boolean;
 }
 
-export const EMPTY_TUTORIAL: TutorialState = { marked: [], seenTips: [], hidden: false };
+export const EMPTY_TUTORIAL: TutorialState = {
+  marked: [],
+  seenTips: [],
+  hidden: false,
+  tourSeen: false,
+};
 
 export interface StepStatus {
   readonly step: TutorialStep;
@@ -60,6 +84,7 @@ export async function readTutorial(db: SqlConnection): Promise<TutorialState> {
       marked: pick(v.marked, TUTORIAL_STEPS),
       seenTips: pick(v.seenTips, TUTORIAL_TIPS),
       hidden: v.hidden === true,
+      tourSeen: v.tourSeen === true,
     };
   } catch {
     return EMPTY_TUTORIAL;
@@ -88,9 +113,36 @@ export const markTipSeen = (db: SqlConnection, tip: TutorialTip) =>
 
 export const hideChecklist = (db: SqlConnection) => update(db, (s) => ({ ...s, hidden: true }));
 
-/** "Ver el tutorial otra vez": vuelve la lista y los consejos; lo ya hecho sigue hecho. */
+/** El recorrido terminó o se saltó: no vuelve a abrirse solo. */
+export const markTourSeen = (db: SqlConnection) => update(db, (s) => ({ ...s, tourSeen: true }));
+
+/** Si el recorrido debe abrirse solo al llegar al Resumen. */
+export const shouldShowTour = async (db: SqlConnection): Promise<boolean> =>
+  !(await readTutorial(db)).tourSeen;
+
+/**
+ * "Ver el tutorial otra vez": vuelven el recorrido, la lista y los consejos; lo ya hecho sigue
+ * hecho.
+ */
 export const restartTutorial = (db: SqlConnection) =>
-  update(db, (s) => ({ ...s, seenTips: [], hidden: false }));
+  update(db, (s) => ({ ...s, seenTips: [], hidden: false, tourSeen: false }));
+
+/** Posición en el recorrido: qué lámina se ve y qué botones aplican. */
+export interface TourPosition {
+  readonly slide: TourSlide;
+  readonly index: number;
+  readonly total: number;
+  readonly first: boolean;
+  readonly last: boolean;
+}
+
+/** Lámina en la posición pedida, acotada al rango válido. */
+export function tourPosition(index: number): TourPosition {
+  const total = TOUR_SLIDES.length;
+  const i = Math.min(Math.max(Math.trunc(index), 0), total - 1);
+  const slide = TOUR_SLIDES[i] ?? "welcome";
+  return { slide, index: i, total, first: i === 0, last: i === total - 1 };
+}
 
 const sampleTransactions = async (db: SqlConnection): Promise<string[]> => {
   const raw = await sqlitePreferences(db).get("sample.ids");
