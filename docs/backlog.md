@@ -639,6 +639,15 @@ teléfono.
 
 **Hecho cuando:** Una persona nueva sabe qué hacer después del onboarding sin leer una guía.
 
+#### FIN-414 · Recorrido guiado
+
+- Tipo: `feat` · Tamaño: S
+- [x] Siete láminas al terminar el onboarding: Resumen, registro, presupuestos, reportes, asistente y privacidad
+- [x] Se puede saltar en cualquier lámina y no vuelve a abrirse solo
+- [x] Ajustes → Ver el tutorial otra vez abre el recorrido de nuevo
+
+**Hecho cuando:** Una persona nueva entiende qué hace cada parte de la app antes de usarla.
+
 #### FIN-413 · Captcha en la app
 
 - Tipo: `feat` · Tamaño: S

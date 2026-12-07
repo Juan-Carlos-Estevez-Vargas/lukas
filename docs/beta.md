@@ -22,7 +22,7 @@ lanzamiento. Haz una copia de seguridad (Ajustes → Copia de seguridad) si te i
    está en Play Store, por eso no la conoce.
 5. Abre Lukas, acepta la política de datos y entra con tu correo.
 
-Requisitos: Android 7.0 o superior. Para actualizar, instala el APK nuevo encima: tus datos se
+Requisitos: Android 10 o superior. Para actualizar, instala el APK nuevo encima: tus datos se
 conservan.
 
 ### iPhone o computador (web)

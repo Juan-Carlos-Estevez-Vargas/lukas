@@ -1,14 +1,14 @@
 import { LEGAL_VERSIONS, type LegalDocument } from "@lukas/domain";
 
 /**
- * Datos del Responsable del tratamiento. Los define el dueño de Lukas (ver pendientes de FIN-407)
- * antes de abrir la beta; mientras tanto la app los muestra como "por definir".
+ * Datos del Responsable del tratamiento (Ley 1581 de 2012, art. 3 y Decreto 1377 de 2013,
+ * art. 13): persona natural que ofrece Lukas, con el correo para consultas y reclamos.
  */
 export const CONTROLLER = {
-  name: "Por definir",
-  id: "Por definir",
+  name: "Juan Carlos Estevez Vargas",
+  id: "cédula de ciudadanía n.º 1.002.521.628",
   city: "Bogotá D.C., Colombia",
-  email: "Por definir",
+  email: "juank2001estevez@gmail.com",
 } as const;
 
 export interface LegalSection {
@@ -106,7 +106,7 @@ const terms: LegalText = {
     {
       title: "1. Qué es Lukas",
       paragraphs: [
-        `Lukas es una app para registrar y entender tus finanzas personales, ofrecida por ${c.name}. Al crear tu cuenta aceptas estos términos.`,
+        `Lukas es una app para registrar y entender tus finanzas personales, ofrecida por ${c.name}, identificado con ${c.id}. Al crear tu cuenta aceptas estos términos.`,
         "Lukas no es un banco ni una entidad vigilada por la Superintendencia Financiera, no mueve tu dinero y no da asesoría financiera, tributaria ni de inversión. Los cálculos, proyecciones y respuestas del asistente son orientativos.",
       ],
     },

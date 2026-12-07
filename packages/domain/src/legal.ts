@@ -7,8 +7,8 @@ export type LegalDocument = (typeof LEGAL_DOCUMENTS)[number];
 
 /** Versión vigente de cada documento: la fecha en que entró a regir, "AAAA-MM-DD". */
 export const LEGAL_VERSIONS: Readonly<Record<LegalDocument, string>> = {
-  privacy: "2026-11-20",
-  terms: "2026-11-20",
+  privacy: "2026-12-07",
+  terms: "2026-12-07",
 };
 
 export interface LegalConsent {

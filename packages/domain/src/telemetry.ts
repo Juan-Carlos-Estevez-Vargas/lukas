@@ -133,6 +133,7 @@ export const ANALYTICS_EVENTS = [
   "premium_viewed",
   "premium_started",
   "feedback_sent",
+  "tour_finished",
 ] as const;
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 

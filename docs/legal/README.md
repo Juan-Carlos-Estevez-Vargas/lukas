@@ -14,8 +14,12 @@ Los textos que ve la persona viven en [`apps/mobile/src/legal/documents.ts`](../
 2. Sube la versión en `LEGAL_VERSIONS` (`packages/domain/src/legal.ts`) a la fecha en que empieza a regir.
 3. Al abrir la app, quien aceptó una versión anterior ve los documentos nuevos y tiene que aceptarlos para seguir.
 
+## Responsable del tratamiento
+
+Juan Carlos Estevez Vargas, persona natural, cédula de ciudadanía 1.002.521.628, con domicilio en
+Bogotá D.C., Colombia. Correo para consultas y reclamos: juank2001estevez@gmail.com. Los datos
+están en `CONTROLLER` (`documents.ts`).
+
 ## Pendiente antes de la beta
 
-- Los datos del Responsable (nombre, identificación y correo de contacto) están "por definir" en `CONTROLLER`.
 - Un abogado debe revisar los textos. Son una base escrita en lenguaje claro, no asesoría legal.
-- Borrar la cuenta se hace por correo; falta hacerlo desde la app.
