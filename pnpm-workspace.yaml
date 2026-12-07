@@ -5,6 +5,12 @@ packages:
 # Protección de la cadena de suministro
 # Solo instala versiones con al menos 14 días de publicadas.
 minimumReleaseAge: 20160
+# Excepción aprobada por el dueño el 7 de diciembre de 2026, solo para estas versiones exactas:
+# corrigen avisos de OSV (cross-spawn GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh y GHSA-w3gc-668g-rf8f;
+# minimatch GHSA-3924-r96c-gp9w) y todavía no cumplían los 14 días. Quitar después del 14 de diciembre.
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.1
+  - minimatch@11.0.10
 # Rechaza actualizaciones que pierdan la procedencia verificada de versiones anteriores.
 trustPolicy: no-downgrade
 # Excepción aprobada por el dueño el 19 de noviembre de 2026, solo para esta versión exacta:
@@ -26,8 +32,10 @@ overrides:
   # GHSA-c6wh-w8c3-cv3g, GHSA-cf2h-pxjq-68xw y GHSA-c859-jr93-m5j4). Quitar cuando Expo los actualice.
   "@expo/cli>glob": 14.0.6
   "@expo/fingerprint>glob": 14.0.6
-  "glob>minimatch": 11.0.8
-  "@expo/fingerprint>minimatch": 11.0.8
+  "glob>minimatch": 11.0.10
+  "@expo/fingerprint>minimatch": 11.0.10
+  # cross-spawn de @changesets/cli (solo CI): GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh y GHSA-w3gc-668g-rf8f.
+  "cross-spawn@>=7.0.0 <7.1.1": 7.1.1
   # ws de miniflare (wrangler) y del servidor de desarrollo de React Native: GHSA-37g9-w4hg-h9qr.
   "ws@>=8.0.0 <8.23.0": 8.23.0
   "ws@>=7.0.0 <7.5.14": 7.5.14
