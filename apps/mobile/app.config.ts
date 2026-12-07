@@ -1,5 +1,6 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 import pkg from "./package.json";
+import { withMinSdk } from "./plugins/min-sdk.ts";
 import { withNetworkSecurity } from "./plugins/network-security.ts";
 
 /**
@@ -8,12 +9,14 @@ import { withNetworkSecurity } from "./plugins/network-security.ts";
  * de forma remota, así que no se fija aquí.
  */
 export default ({ config }: ConfigContext): ExpoConfig =>
-  withNetworkSecurity(
-    {
-      ...config,
-      name: config.name ?? "Lukas",
-      slug: config.slug ?? "lukas",
-      version: pkg.version,
-    },
-    { devClient: process.env.LUKAS_DEV_CLIENT === "1" },
+  withMinSdk(
+    withNetworkSecurity(
+      {
+        ...config,
+        name: config.name ?? "Lukas",
+        slug: config.slug ?? "lukas",
+        version: pkg.version,
+      },
+      { devClient: process.env.LUKAS_DEV_CLIENT === "1" },
+    ),
   );
