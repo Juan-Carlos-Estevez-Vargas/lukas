@@ -1,5 +1,13 @@
 # @lukas/api
 
+## 0.3.1
+
+### Patch Changes
+
+- Updated dependencies [e8e8a95]
+  - @lukas/domain@0.5.0
+  - @lukas/ai-tools@0.2.2
+
 ## 0.3.0
 
 ### Minor Changes
