@@ -1,5 +1,18 @@
 # @lukas/mobile
 
+## 0.6.0
+
+### Minor Changes
+
+- e8e8a95: Recorrido guiado al terminar el onboarding, que se puede saltar y volver a ver desde Ajustes. Las políticas legales nombran al Responsable del tratamiento (nueva versión 2026-12-07).
+
+  La app de Android pide como mínimo Android 10.
+
+### Patch Changes
+
+- Updated dependencies [e8e8a95]
+  - @lukas/domain@0.5.0
+
 ## 0.5.1
 
 ### Patch Changes
