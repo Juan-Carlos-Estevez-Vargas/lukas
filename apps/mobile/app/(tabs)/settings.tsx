@@ -256,7 +256,10 @@ export default function Settings() {
             variant="plain"
             onPress={() =>
               void restartTutorial(db).then(
-                () => setTutorialNote(true),
+                () => {
+                  setTutorialNote(true);
+                  router.push("/tour");
+                },
                 () => undefined,
               )
             }

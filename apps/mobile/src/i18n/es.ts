@@ -232,7 +232,35 @@ export const es = {
   "tutorial.tip.capture":
     "Lukas puede leer los avisos de tu banco y proponerte el movimiento. Nada se guarda sin que lo apruebes.",
   "tutorial.restart": "Ver el tutorial otra vez",
-  "tutorial.restarted": "Listo: los primeros pasos y los consejos vuelven a aparecer.",
+  "tutorial.restarted":
+    "Listo: el recorrido, los primeros pasos y los consejos vuelven a aparecer.",
+  "tour.progress": "{index} de {total}",
+  "tour.skip": "Saltar",
+  "tour.back": "Atrás",
+  "tour.next": "Siguiente",
+  "tour.start": "Empezar a usar Lukas",
+  "tour.welcome.title": "Bienvenido a Lukas",
+  "tour.welcome.body":
+    "En un minuto te mostramos cómo funciona. Puedes saltar el recorrido cuando quieras y volver a verlo en Ajustes → Ver el tutorial otra vez.",
+  "tour.summary.title": "El Resumen",
+  "tour.summary.body":
+    "Es tu pantalla de inicio: cuánto te queda para gastar este mes, tus cuentas, lo que viene por pagar y avisos si una cuenta se va a quedar sin saldo.",
+  "tour.movements.title": "Registra en segundos",
+  "tour.movements.body":
+    "Toca el botón + para anotar un gasto o ingreso: monto, categoría y listo. En Android, Lukas también puede leer los avisos de tu banco y proponerte el movimiento; nada se guarda sin que lo apruebes.",
+  "tour.budgets.title": "Presupuestos y metas",
+  "tour.budgets.body":
+    "Ponle un tope a cada categoría y Lukas te avisa al 80 % y al 100 %. Con una meta de ahorro te dice cuánto separar cada mes para llegar a tiempo.",
+  "tour.reports.title": "Reportes",
+  "tour.reports.body":
+    "Mira en qué se va la plata, compara meses y revisa la proyección de tus cuentas para anticiparte a los meses difíciles.",
+  "tour.assistant.title": "Asistente",
+  "tour.assistant.body":
+    "Toca «Pregúntale a Lukas» en el Resumen y pregunta en tus palabras, por ejemplo «¿cuánto gasté en domicilios este mes?». Es opcional: lo activas tú, y si te propone un cambio, tú decides si se aplica.",
+  "tour.privacy.title": "Tus datos son tuyos",
+  "tour.privacy.body":
+    "Tus finanzas viven cifradas en tu teléfono. Activa el bloqueo con PIN o huella, haz respaldos cifrados y borra tu cuenta cuando quieras. Lukas nunca te pide claves ni números de tarjeta.",
+  "tour.done": "Para empezar, sigue la lista de Primeros pasos en el Resumen.",
   "settings.deleteAccount": "Borrar mi cuenta",
   "deleteAccount.title": "Borrar mi cuenta",
   "deleteAccount.intro":

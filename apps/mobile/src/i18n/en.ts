@@ -229,7 +229,34 @@ export const en: Messages = {
   "tutorial.tip.capture":
     "Lukas can read your bank's notifications and suggest the transaction. Nothing is saved until you approve it.",
   "tutorial.restart": "Show the tutorial again",
-  "tutorial.restarted": "Done: first steps and tips will show up again.",
+  "tutorial.restarted": "Done: the tour, first steps and tips will show up again.",
+  "tour.progress": "{index} of {total}",
+  "tour.skip": "Skip",
+  "tour.back": "Back",
+  "tour.next": "Next",
+  "tour.start": "Start using Lukas",
+  "tour.welcome.title": "Welcome to Lukas",
+  "tour.welcome.body":
+    "In one minute we'll show you how it works. You can skip the tour anytime and watch it again in Settings → Show the tutorial again.",
+  "tour.summary.title": "Summary",
+  "tour.summary.body":
+    "Your home screen: how much you have left to spend this month, your accounts, upcoming payments and alerts if an account is about to run out.",
+  "tour.movements.title": "Record in seconds",
+  "tour.movements.body":
+    "Tap + to add an expense or income: amount, category, done. On Android, Lukas can also read your bank's notifications and suggest the transaction; nothing is saved until you approve it.",
+  "tour.budgets.title": "Budgets and goals",
+  "tour.budgets.body":
+    "Set a limit per category and Lukas warns you at 80% and 100%. A savings goal tells you how much to set aside each month to get there on time.",
+  "tour.reports.title": "Reports",
+  "tour.reports.body":
+    "See where your money goes, compare months and check your accounts' projection to get ahead of tough months.",
+  "tour.assistant.title": "Assistant",
+  "tour.assistant.body":
+    "Tap “Ask Lukas” on the Summary and ask in your own words, like “how much did I spend on delivery this month?”. It is optional: you turn it on, and if it suggests a change, you decide whether to apply it.",
+  "tour.privacy.title": "Your data is yours",
+  "tour.privacy.body":
+    "Your finances live encrypted on your phone. Turn on the PIN or fingerprint lock, make encrypted backups and delete your account whenever you want. Lukas never asks for passwords or card numbers.",
+  "tour.done": "To get started, follow the First steps list on the Summary.",
   "settings.deleteAccount": "Delete my account",
   "deleteAccount.title": "Delete my account",
   "deleteAccount.intro":

@@ -8,6 +8,7 @@ import { pendingCount } from "../../src/capture/ingest";
 import { useCaptureVersion } from "../../src/capture/use-capture";
 import { Fab } from "../../src/components/quick";
 import { Body, Button, Screen, Title, Toggle } from "../../src/components/ui";
+import { e2eMode } from "../../src/config";
 import { sqliteAccounts } from "../../src/data/ledger-sqlite";
 import { useLocalDatabase } from "../../src/data/provider";
 import { useDiscreet } from "../../src/display/discreet";
@@ -41,6 +42,7 @@ import { parseCivil } from "../../src/recurring/recurring";
 import { useRecurring } from "../../src/recurring/use-recurring";
 import { useDeviceSecurity } from "../../src/security/use-device-security";
 import { useSync } from "../../src/sync/use-sync";
+import { shouldShowTour } from "../../src/tutorial/tutorial";
 import { FirstStepsCard, TipCard } from "../../src/tutorial/tutorial-cards";
 import { updateWidgets } from "../../src/widgets/bridge";
 import { availableSnapshot } from "../../src/widgets/snapshot";
@@ -72,6 +74,22 @@ export default function Summary() {
   const lock = useAppLock();
   // Los widgets se ven sin desbloquear: con PIN o modo discreto no muestran el monto.
   const hiddenOnWidget = discreet || lock.status !== "off";
+
+  // La primera vez que se llega al Resumen se abre el recorrido guiado. En e2e no: los flujos de
+  // Maestro esperan el Resumen directo.
+  const db = database.status === "ready" ? database.db : null;
+  useEffect(() => {
+    if (!db || e2eMode) return;
+    let active = true;
+    void shouldShowTour(db)
+      .then((show) => {
+        if (active && show) router.push("/tour");
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [db]);
 
   useEffect(() => {
     if (!available) return;
