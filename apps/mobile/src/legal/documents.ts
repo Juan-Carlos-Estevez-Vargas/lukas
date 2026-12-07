@@ -2,14 +2,13 @@ import { LEGAL_VERSIONS, type LegalDocument } from "@lukas/domain";
 
 /**
  * Datos del Responsable del tratamiento (Ley 1581 de 2012, art. 3 y Decreto 1377 de 2013,
- * art. 13): persona natural que ofrece Lukas. El correo de contacto sigue pendiente hasta que el
- * dueño defina uno (ver `docs/legal/README.md`).
+ * art. 13): persona natural que ofrece Lukas, con el correo para consultas y reclamos.
  */
 export const CONTROLLER = {
   name: "Juan Carlos Estevez Vargas",
   id: "cédula de ciudadanía n.º 1.002.521.628",
   city: "Bogotá D.C., Colombia",
-  email: "Por definir",
+  email: "juank2001estevez@gmail.com",
 } as const;
 
 export interface LegalSection {

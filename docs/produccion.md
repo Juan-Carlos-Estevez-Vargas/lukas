@@ -56,11 +56,10 @@ Con un dominio (por ejemplo `lukas.com.co` o `usalukas.co`):
 
 La política de datos y los términos ya están en la app (`apps/mobile/src/legal/documents.ts`).
 El Responsable del tratamiento ya quedó: Juan Carlos Estevez Vargas, persona natural, cédula de
-ciudadanía 1.002.521.628, Bogotá D.C. Falta:
+ciudadanía 1.002.521.628, Bogotá D.C., con el correo de contacto juank2001estevez@gmail.com.
+Falta:
 
-1. Un **correo de contacto** para consultas de datos. Puede ser uno nuevo solo para Lukas (con el
-   dominio del paso 2 queda mejor). Pásamelo (no es secreto) y lo pongo en los textos.
-2. 💰 Que un **abogado** revise los dos textos antes de abrir la beta.
+1. 💰 Que un **abogado** revise los dos textos antes de abrir la beta.
 
 ## 4. Sentry y PostHog
 

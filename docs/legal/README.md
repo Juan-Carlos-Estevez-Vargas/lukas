@@ -17,9 +17,9 @@ Los textos que ve la persona viven en [`apps/mobile/src/legal/documents.ts`](../
 ## Responsable del tratamiento
 
 Juan Carlos Estevez Vargas, persona natural, cédula de ciudadanía 1.002.521.628, con domicilio en
-Bogotá D.C., Colombia. Los datos están en `CONTROLLER` (`documents.ts`).
+Bogotá D.C., Colombia. Correo para consultas y reclamos: juank2001estevez@gmail.com. Los datos
+están en `CONTROLLER` (`documents.ts`).
 
 ## Pendiente antes de la beta
 
-- El correo de contacto para consultas y reclamos está "por definir" en `CONTROLLER`.
 - Un abogado debe revisar los textos. Son una base escrita en lenguaje claro, no asesoría legal.
