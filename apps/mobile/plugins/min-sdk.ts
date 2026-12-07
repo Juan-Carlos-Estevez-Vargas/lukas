@@ -1,4 +1,4 @@
-import { type ConfigPlugin, withGradleProperties } from "expo/config-plugins";
+import { type ConfigPlugin, withAppBuildGradle, withGradleProperties } from "expo/config-plugins";
 
 /**
  * Android mínimo (FIN-405, MASVS-CODE). Android 10 (API 29) es la versión más vieja que todavía
@@ -21,8 +21,27 @@ export function setMinSdk<T extends GradleProperty>(properties: readonly T[]): G
   return [...rest, { type: "property", key: KEY, value: String(MIN_SDK_VERSION) }];
 }
 
+/**
+ * Con minSdk 28 o más, el plugin de Android guarda los .dex sin comprimir y el APK crece unos 5 MB.
+ * El APK se reparte directo (beta y GitHub Releases), así que su tamaño es lo que se descarga: se
+ * mantienen comprimidos, como con Android 7.
+ */
+export function compressDex(gradle: string): string {
+  if (gradle.includes("dex {\n            useLegacyPackaging true")) return gradle;
+  return gradle.replace(
+    "packagingOptions {",
+    "packagingOptions {\n        dex {\n            useLegacyPackaging true\n        }",
+  );
+}
+
 export const withMinSdk: ConfigPlugin = (config) =>
-  withGradleProperties(config, (cfg) => {
-    cfg.modResults = setMinSdk(cfg.modResults) as typeof cfg.modResults;
-    return cfg;
-  });
+  withAppBuildGradle(
+    withGradleProperties(config, (cfg) => {
+      cfg.modResults = setMinSdk(cfg.modResults) as typeof cfg.modResults;
+      return cfg;
+    }),
+    (cfg) => {
+      cfg.modResults.contents = compressDex(cfg.modResults.contents);
+      return cfg;
+    },
+  );
