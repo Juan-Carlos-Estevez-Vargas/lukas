@@ -1,5 +1,12 @@
 # @lukas/api
 
+## 0.3.2
+
+### Patch Changes
+
+- 1b3f212: La web puede leer el token de la sesión al entrar con el código (CORS expone `set-auth-token`).
+- 8d6dc3b: Pantalla de entrada nueva con captcha automático e invisible, y la API acepta el token del captcha desde la web.
+
 ## 0.3.1
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @lukas/mobile
 
+## 0.7.0
+
+### Minor Changes
+
+- 8d6dc3b: Pantalla de entrada nueva con captcha automático e invisible, y la API acepta el token del captcha desde la web.
+
+### Patch Changes
+
+- de81e10: En la web el último paso del onboarding ya no pide PIN (no aplica en el navegador) y termina sin error.
+
 ## 0.6.0
 
 ### Minor Changes
