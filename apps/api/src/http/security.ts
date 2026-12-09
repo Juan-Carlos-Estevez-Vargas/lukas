@@ -24,7 +24,9 @@ export const corsPolicy = createMiddleware<AppContext>((c, next) =>
       "X-Request-Id",
       "x-captcha-response",
     ],
-    exposeHeaders: ["X-Request-Id", "Retry-After"],
+    // `set-auth-token` trae el token de la sesión al entrar con el código (plugin bearer); sin
+    // exponerla, la web recibe la respuesta pero no puede leer el token.
+    exposeHeaders: ["X-Request-Id", "Retry-After", "set-auth-token"],
     maxAge: 600,
   })(c, next),
 );

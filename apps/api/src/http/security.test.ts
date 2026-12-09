@@ -53,6 +53,8 @@ describe("CORS cerrado", () => {
     expect(res.headers.get("access-control-allow-origin")).toBe("https://lukas.pages.dev");
     expect(res.headers.get("access-control-allow-credentials")).toBe("true");
     expect(res.headers.get("access-control-expose-headers")).toContain("X-Request-Id");
+    // La web lee aquí el token de la sesión nueva al entrar con el código.
+    expect(res.headers.get("access-control-expose-headers")).toContain("set-auth-token");
   });
 
   it("responde el preflight de un origen permitido", async () => {
