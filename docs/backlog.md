@@ -666,6 +666,17 @@ teléfono.
 
 **Hecho cuando:** Se entra desde la web y el teléfono sin tocar ningún botón de captcha.
 
+#### FIN-416 · Diseño azul y recorrido sobre la app
+
+- Tipo: `feat` · Tamaño: M
+- [x] Paleta azul, tarjetas con sombra suave y avatares de color, con contraste AA en claro y oscuro
+- [x] Resumen con encabezado de patrimonio, tarjeta del asistente y cuentas agrupadas
+- [x] Íconos propios en las pestañas
+- [x] El recorrido guiado resalta las partes reales de la app (FIN-414 pasa de láminas a la app)
+- [ ] Llevar el encabezado y las tarjetas a Movimientos, Reportes, Presupuestos y Ajustes
+
+**Hecho cuando:** La app se ve como una app de finanzas moderna y el recorrido enseña sobre las pantallas reales.
+
 ## F5 · Paso a servicios pagos (cuando haya presupuesto)
 
 Cada tarea es independiente; se hacen en el orden que permita el presupuesto.
