@@ -657,6 +657,15 @@ teléfono.
 
 **Hecho cuando:** Con `TURNSTILE_SECRET_KEY` en la API se puede seguir entrando desde la app y la web.
 
+#### FIN-415 · Entrada nueva con captcha automático
+
+- Tipo: `feat` · Tamaño: S
+- [x] CORS acepta `x-captcha-response` (la web no podía pedir el código con captcha)
+- [x] Turnstile invisible dentro de la pantalla en la web (`/sign-in` sin COEP) y en el WebView
+- [x] Pantalla de entrada en tarjeta, con casilla de autorización y enlaces a la política y los términos
+
+**Hecho cuando:** Se entra desde la web y el teléfono sin tocar ningún botón de captcha.
+
 ## F5 · Paso a servicios pagos (cuando haya presupuesto)
 
 Cada tarea es independiente; se hacen en el orden que permita el presupuesto.
