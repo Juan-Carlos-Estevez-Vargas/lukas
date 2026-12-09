@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ScrollView } from "react-native";
 import { Body, Button, Screen, Title, Toggle } from "../../src/components/ui";
 import { useI18n } from "../../src/i18n/i18n";
+import { lockStore } from "../../src/lock/lock-store";
 import { PinSetup } from "../../src/lock/pin-setup";
 import { ONBOARDING_TEMPLATES } from "../../src/onboarding/onboarding";
 import { useOnboarding } from "../../src/onboarding/use-onboarding";
@@ -43,18 +44,25 @@ export default function Protect() {
     <Screen>
       <ScrollView contentContainerStyle={{ gap: 16 }} keyboardShouldPersistTaps="handled">
         <Body muted>{t("onboarding.step", { step: 3 })}</Body>
-        <Title>{t("onboarding.protect.title")}</Title>
-        <Body>{t("onboarding.protect.body")}</Body>
+        {/* En la web no hay PIN: la sesión se cierra con la pestaña y no queda nada guardado. */}
+        <Title>
+          {lockStore.available ? t("onboarding.protect.title") : t("onboarding.protect.webTitle")}
+        </Title>
+        <Body>
+          {lockStore.available ? t("onboarding.protect.body") : t("onboarding.protect.webBody")}
+        </Body>
         <Toggle
           label={t("onboarding.protect.sample")}
           value={sampleData}
           onChange={setSampleData}
         />
-        <PinSetup submitLabel={t("onboarding.finish")} onDone={() => void finish()} />
+        {lockStore.available ? (
+          <PinSetup submitLabel={t("onboarding.finish")} onDone={() => void finish()} />
+        ) : null}
         {error ? <Body tone="error">{error}</Body> : null}
         <Button
-          label={t("onboarding.protect.skip")}
-          variant="plain"
+          label={lockStore.available ? t("onboarding.protect.skip") : t("onboarding.finish")}
+          variant={lockStore.available ? "plain" : "primary"}
           busy={busy}
           onPress={() => void finish()}
         />

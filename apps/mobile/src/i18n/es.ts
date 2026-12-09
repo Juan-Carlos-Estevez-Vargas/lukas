@@ -313,6 +313,9 @@ export const es = {
   "onboarding.protect.title": "Protege tu app",
   "onboarding.protect.body":
     "Pide un PIN al abrir Lukas. Así nadie ve tus finanzas aunque tenga tu teléfono desbloqueado.",
+  "onboarding.protect.webTitle": "Casi listo",
+  "onboarding.protect.webBody":
+    "En la web no hace falta PIN: tu sesión se cierra al cerrar la pestaña y no queda nada guardado en este equipo.",
   "onboarding.protect.sample": "Agregar datos de ejemplo para explorar",
   "onboarding.protect.skip": "Ahora no",
   "onboarding.finish": "Listo",
