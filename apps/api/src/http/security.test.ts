@@ -70,6 +70,24 @@ describe("CORS cerrado", () => {
     expect(res.headers.get("access-control-allow-headers")).toContain("Idempotency-Key");
   });
 
+  it("deja pasar el token del captcha al pedir el código desde la web", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const res = await createApp().request(
+      "/v1/auth/email-otp/send-verification-otp",
+      {
+        method: "OPTIONS",
+        headers: {
+          Origin: "https://lukas.pages.dev",
+          "Access-Control-Request-Method": "POST",
+          "Access-Control-Request-Headers": "content-type,x-captcha-response",
+        },
+      },
+      env,
+    );
+    expect(res.status).toBe(204);
+    expect(res.headers.get("access-control-allow-headers")).toContain("x-captcha-response");
+  });
+
   it.each([
     ["un origen desconocido", env],
     ["cualquier origen si no hay lista", testEnv],
