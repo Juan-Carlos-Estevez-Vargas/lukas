@@ -16,7 +16,14 @@ export const corsPolicy = createMiddleware<AppContext>((c, next) =>
     origin: (origin) => (parseOrigins(c.env.CORS_ORIGINS).includes(origin) ? origin : null),
     credentials: true,
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization", "Idempotency-Key", "X-Request-Id"],
+    // `x-captcha-response` lleva el token de Turnstile al pedir el código de acceso (FIN-413).
+    allowHeaders: [
+      "Content-Type",
+      "Authorization",
+      "Idempotency-Key",
+      "X-Request-Id",
+      "x-captcha-response",
+    ],
     exposeHeaders: ["X-Request-Id", "Retry-After"],
     maxAge: 600,
   })(c, next),

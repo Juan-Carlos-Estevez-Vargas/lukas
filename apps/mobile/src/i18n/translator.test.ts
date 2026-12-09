@@ -21,7 +21,7 @@ describe("traductor", () => {
     const t = createTranslator("es");
     expect(t("tabs.summary")).toBe("Resumen");
     expect(t("signIn.codeSentTo", { email: "ana@lukas.co" })).toBe(
-      "Escribe el código que enviamos a ana@lukas.co.",
+      "Lo enviamos a ana@lukas.co. Revisa también el spam.",
     );
     expect(createTranslator("en")("signIn.tooMany", { seconds: 60 })).toBe(
       "Too many attempts. Wait 60 seconds.",

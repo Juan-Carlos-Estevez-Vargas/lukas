@@ -40,6 +40,20 @@ describe("PWA", () => {
     expect(page).not.toMatch(/<script>(?!<\/script>)/);
   });
 
+  it("la pantalla de entrada sale del aislamiento solo para el captcha", () => {
+    const rule = headers.split("\n/sign-in\n")[1]?.split("\n\n")[0] ?? "";
+    expect(rule).toContain("! Cross-Origin-Embedder-Policy");
+    expect(rule).not.toContain("! Cross-Origin-Opener-Policy");
+    const own = /Content-Security-Policy: (.+)/.exec(rule)?.[1] ?? "";
+    expect(own).toContain(
+      "script-src 'self' 'wasm-unsafe-eval' https://challenges.cloudflare.com;",
+    );
+    expect(own).toContain("frame-src https://challenges.cloudflare.com;");
+    expect(own).toContain("frame-ancestors 'none'");
+    expect(own).not.toContain("'unsafe-eval'");
+    expect(own.replace("'wasm-unsafe-eval'", "")).not.toMatch(/script-src[^;]*unsafe/);
+  });
+
   it("el manifest se instala como app y sus íconos existen", () => {
     expect(manifest.display).toBe("standalone");
     expect(manifest.start_url).toBe("/");

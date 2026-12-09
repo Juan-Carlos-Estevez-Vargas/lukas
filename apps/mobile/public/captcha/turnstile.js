@@ -1,5 +1,6 @@
 // Turnstile para pedir el código de acceso (FIN-413). La app lo abre en un WebView (Android/iOS)
 // o en una ventana emergente (web) y recibe el token por postMessage o BroadcastChannel.
+// Con mode=inline (WebView) el widget es invisible y solo aparece si Cloudflare pide un toque.
 (() => {
   const params = new URLSearchParams(location.search);
   const sitekey = params.get("sitekey") ?? "";
@@ -24,6 +25,9 @@
       sitekey,
       action: "send-otp",
       language: params.get("lang") === "en" ? "en" : "es",
+      appearance: params.get("mode") === "inline" ? "interaction-only" : "always",
+      size: "flexible",
+      "before-interactive-callback": () => send({ type: "interactive" }),
       callback: (token) => send({ type: "token", token }),
       "expired-callback": () => send({ type: "expired" }),
       "error-callback": (code) => send({ type: "error", code: String(code) }),

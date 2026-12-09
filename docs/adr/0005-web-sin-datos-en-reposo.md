@@ -22,6 +22,9 @@ legible para cualquier script del origen, extensiones o quien use el equipo.
 - SQLite en la web necesita `SharedArrayBuffer`: el origen se aísla con COOP `same-origin` y COEP
   `require-corp` (Safari no admite `credentialless`). La CSP solo suma `'wasm-unsafe-eval'` y
   `worker-src 'self' blob:`.
+- Excepción (FIN-415): `/sign-in` se sirve sin COEP para que el widget de Turnstile vaya dentro de la
+  pantalla. Si se llega a ella navegando dentro de la app, se recarga una vez; al entrar se vuelve a
+  cargar `/` ya aislada. En esa pantalla no hay datos financieros.
 
 ## Consecuencias
 

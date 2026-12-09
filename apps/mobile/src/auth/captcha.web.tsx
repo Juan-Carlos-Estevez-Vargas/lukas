@@ -1,7 +1,14 @@
-import { useEffect, useState } from "react";
-import { Body, Button } from "../components/ui";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "../components/ui";
 import { useI18n } from "../i18n/i18n";
-import { CAPTCHA_CHANNEL, captchaUrl, parseCaptchaMessage } from "./captcha-core";
+import {
+  CAPTCHA_CHANNEL,
+  captchaUrl,
+  parseCaptchaMessage,
+  SIGN_IN_PATH,
+  webCaptchaPlan,
+} from "./captcha-core";
+import { type CaptchaPhase, CaptchaStatus } from "./captcha-status";
 
 export interface CaptchaProps {
   readonly siteKey: string;
@@ -9,12 +16,135 @@ export interface CaptchaProps {
   readonly onToken: (token: string | null) => void;
 }
 
+interface TurnstileOptions {
+  readonly sitekey: string;
+  readonly action: string;
+  readonly language: string;
+  readonly appearance: "interaction-only";
+  readonly size: "flexible";
+  readonly callback: (token: string) => void;
+  readonly "expired-callback": () => void;
+  readonly "error-callback": (code: string) => boolean;
+}
+
+interface Turnstile {
+  render(container: HTMLElement, options: TurnstileOptions): string | undefined;
+  reset(id: string): void;
+  remove(id: string): void;
+}
+
+declare global {
+  interface Window {
+    turnstile?: Turnstile;
+  }
+}
+
+const RELOADED = "lukas.captcha.reloaded";
+// Cloudflare cambia api.js sin aviso y pide no fijarlo con SRI ni copiarlo.
+const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+
+let loading: Promise<Turnstile> | null = null;
+const loadTurnstile = (): Promise<Turnstile> => {
+  loading ??= new Promise<Turnstile>((resolve, reject) => {
+    if (window.turnstile) return resolve(window.turnstile);
+    const script = document.createElement("script");
+    script.src = SCRIPT;
+    script.async = true;
+    script.onload = () =>
+      window.turnstile ? resolve(window.turnstile) : reject(new Error("turnstile"));
+    script.onerror = () => {
+      loading = null;
+      reject(new Error("turnstile"));
+    };
+    document.head.appendChild(script);
+  });
+  return loading;
+};
+
+const reloadedOnce = (): boolean => sessionStorage.getItem(RELOADED) === "1";
+
 /**
- * Turnstile en la web. La app corre aislada (COEP require-corp) y el iframe de Cloudflare no lo
- * permite, así que el widget se abre en una ventana del mismo origen que devuelve el token por
- * `BroadcastChannel`.
+ * Después de entrar se vuelve a cargar la app aislada (COEP), que es lo que necesita SQLite. El token
+ * de la sesión vive en `sessionStorage`, así que sobrevive a la recarga.
+ */
+export const leaveCaptchaPage = (): void => {
+  if (!window.crossOriginIsolated) window.location.replace("/");
+};
+
+/**
+ * Turnstile en la web, dentro de la pantalla y sin botón: corre solo al abrirla y únicamente se ve
+ * si Cloudflare necesita que la persona toque la casilla (FIN-415).
  */
 export function Captcha({ siteKey, lang, onToken }: CaptchaProps) {
+  const [plan] = useState(() => webCaptchaPlan(window.crossOriginIsolated, reloadedOnce()));
+
+  useEffect(() => {
+    if (plan === "reload") {
+      sessionStorage.setItem(RELOADED, "1");
+      window.location.replace(SIGN_IN_PATH);
+    } else if (plan === "inline") {
+      sessionStorage.removeItem(RELOADED);
+    }
+  }, [plan]);
+
+  if (plan === "inline") return <InlineCaptcha siteKey={siteKey} lang={lang} onToken={onToken} />;
+  if (plan === "popup") return <PopupCaptcha siteKey={siteKey} lang={lang} onToken={onToken} />;
+  return <CaptchaStatus phase="checking" />;
+}
+
+function InlineCaptcha({ siteKey, lang, onToken }: CaptchaProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const [phase, setPhase] = useState<CaptchaPhase>("checking");
+
+  useEffect(() => {
+    let id: string | undefined;
+    let active = true;
+    loadTurnstile().then(
+      (turnstile) => {
+        if (!active || !box.current) return;
+        id = turnstile.render(box.current, {
+          sitekey: siteKey,
+          action: "send-otp",
+          language: lang === "en" ? "en" : "es",
+          appearance: "interaction-only",
+          size: "flexible",
+          callback: (token) => {
+            setPhase("ready");
+            onToken(token);
+          },
+          "expired-callback": () => {
+            setPhase("checking");
+            onToken(null);
+            if (id) turnstile.reset(id);
+          },
+          "error-callback": () => {
+            setPhase("failed");
+            onToken(null);
+            // Turnstile reintenta solo; devolver true evita que lo reporte como error sin manejar.
+            return true;
+          },
+        });
+      },
+      () => {
+        if (active) setPhase("failed");
+      },
+    );
+    return () => {
+      active = false;
+      if (id) window.turnstile?.remove(id);
+    };
+  }, [siteKey, lang, onToken]);
+
+  return (
+    <div data-testid="signin-captcha" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div ref={box} />
+      <CaptchaStatus phase={phase} />
+    </div>
+  );
+}
+
+/** Respaldo cuando la página no se puede servir sin aislar (servidor de desarrollo). */
+function PopupCaptcha({ siteKey, lang, onToken }: CaptchaProps) {
   const { t } = useI18n();
   const [done, setDone] = useState(false);
 
@@ -23,7 +153,7 @@ export function Captcha({ siteKey, lang, onToken }: CaptchaProps) {
     const channel = new BroadcastChannel(CAPTCHA_CHANNEL);
     channel.onmessage = (event: MessageEvent) => {
       const message = parseCaptchaMessage(event.data);
-      if (!message) return;
+      if (!message || message.type === "interactive") return;
       const token = message.type === "token" ? message.token : null;
       setDone(token !== null);
       onToken(token);
@@ -32,7 +162,7 @@ export function Captcha({ siteKey, lang, onToken }: CaptchaProps) {
   }, [onToken]);
 
   return done ? (
-    <Body muted>{t("signIn.captchaDone")}</Body>
+    <CaptchaStatus phase="ready" />
   ) : (
     <Button
       variant="plain"
