@@ -32,7 +32,12 @@ export function Title({ children }: { readonly children: ReactNode }) {
   return (
     <Text
       accessibilityRole="header"
-      style={{ color: colors.text, fontSize: fontSize.display, fontWeight: fontWeight.bold }}
+      style={{
+        color: colors.text,
+        fontSize: fontSize.display - 4,
+        fontWeight: fontWeight.bold,
+        letterSpacing: -0.3,
+      }}
     >
       {children}
     </Text>
@@ -87,6 +92,7 @@ export function Button({
         borderRadius: radius.md,
         backgroundColor: primary ? colors.primary : "transparent",
         opacity: pressed ? 0.85 : 1,
+        ...(primary ? elevation(2) : null),
       })}
     >
       {busy ? (
@@ -96,7 +102,7 @@ export function Button({
           style={{
             color: primary ? colors.onPrimary : colors.primary,
             fontSize: fontSize.body,
-            fontWeight: fontWeight.medium,
+            fontWeight: primary ? fontWeight.bold : fontWeight.medium,
           }}
         >
           {label}
@@ -132,6 +138,94 @@ export function Field({ label, style, ...input }: { readonly label: string } & T
     </View>
   );
 }
+
+/** Sombra suave y pareja en Android, iOS y web. */
+export const elevation = (level: 1 | 2 | 3) => ({
+  shadowColor: "#0B1F3A",
+  shadowOpacity: 0.06 + level * 0.02,
+  shadowRadius: 4 + level * 4,
+  shadowOffset: { width: 0, height: level * 2 },
+  elevation: level * 2,
+});
+
+/** Tarjeta blanca con esquinas redondeadas: la unidad visual de todas las pantallas. */
+export function Surface({
+  children,
+  padded = true,
+  testID,
+}: {
+  readonly children: ReactNode;
+  readonly padded?: boolean;
+  readonly testID?: string;
+}) {
+  const { colors, space, radius } = useTheme();
+  return (
+    <View
+      testID={testID}
+      style={{
+        gap: space.sm,
+        padding: padded ? space.lg : 0,
+        borderRadius: radius.lg,
+        backgroundColor: colors.surface,
+        overflow: padded ? "visible" : "hidden",
+        ...elevation(1),
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** Círculo de color con la inicial, para cuentas y categorías. */
+export function Avatar({
+  label,
+  color,
+  size = 40,
+}: {
+  readonly label: string;
+  readonly color: string;
+  readonly size?: number;
+}) {
+  const { fontWeight } = useTheme();
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: color,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Text style={{ color: "#FFFFFF", fontSize: size * 0.42, fontWeight: fontWeight.bold }}>
+        {label.trim().charAt(0).toUpperCase() || "·"}
+      </Text>
+    </View>
+  );
+}
+
+/** Colores de los avatares: se elige uno fijo por nombre para que no cambie entre visitas. */
+export const AVATAR_COLORS = [
+  "#1E88E5",
+  "#43A047",
+  "#F4511E",
+  "#8E24AA",
+  "#00897B",
+  "#FB8C00",
+  "#3949AB",
+  "#D81B60",
+  "#6D4C41",
+  "#00ACC1",
+] as const;
+
+export const avatarColor = (key: string): string => {
+  let hash = 0;
+  for (const ch of key) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length] ?? "#1E88E5";
+};
 
 export function Loading() {
   const { colors } = useTheme();
