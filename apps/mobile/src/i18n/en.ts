@@ -309,6 +309,9 @@ export const en: Messages = {
   "onboarding.protect.title": "Protect the app",
   "onboarding.protect.body":
     "Ask for a PIN when Lukas opens, so nobody sees your finances even if your phone is unlocked.",
+  "onboarding.protect.webTitle": "Almost done",
+  "onboarding.protect.webBody":
+    "On the web you don't need a PIN: your session ends when you close the tab and nothing stays on this computer.",
   "onboarding.protect.sample": "Add sample data to explore",
   "onboarding.protect.skip": "Not now",
   "onboarding.finish": "Done",
