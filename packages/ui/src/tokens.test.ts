@@ -13,6 +13,9 @@ const textPairs: [keyof ColorTokens, keyof ColorTokens][] = [
   ["income", "surface"],
   ["expense", "surface"],
   ["warning", "surface"],
+  ["onHeader", "header"],
+  ["onHeaderMuted", "header"],
+  ["primary", "surface"],
 ];
 
 describe.each([

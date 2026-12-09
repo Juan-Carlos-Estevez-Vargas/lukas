@@ -127,7 +127,16 @@ export function Keypad({
 }
 
 /** Botón flotante para registrar un movimiento desde cualquier lista. */
-export function Fab({ label, onPress }: { readonly label: string; readonly onPress: () => void }) {
+export function Fab({
+  label,
+  onPress,
+  inline = false,
+}: {
+  readonly label: string;
+  readonly onPress: () => void;
+  /** Sin posición propia: quien lo usa lo ubica (p. ej. dentro de un `TourTarget`). */
+  readonly inline?: boolean;
+}) {
   const { colors, space, radius, fontSize, fontWeight } = useTheme();
   return (
     <Pressable
@@ -135,17 +144,19 @@ export function Fab({ label, onPress }: { readonly label: string; readonly onPre
       accessibilityLabel={label}
       onPress={onPress}
       style={({ pressed }) => ({
-        position: "absolute",
-        right: space.lg,
-        bottom: space.lg,
-        width: 56,
-        height: 56,
+        ...(inline ? null : { position: "absolute" as const, right: space.lg, bottom: space.lg }),
+        width: 60,
+        height: 60,
         alignItems: "center",
         justifyContent: "center",
         borderRadius: radius.pill,
         backgroundColor: colors.primary,
         opacity: pressed ? 0.85 : 1,
-        elevation: 4,
+        shadowColor: "#0B1F3A",
+        shadowOpacity: 0.25,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 6,
       })}
     >
       <Text
