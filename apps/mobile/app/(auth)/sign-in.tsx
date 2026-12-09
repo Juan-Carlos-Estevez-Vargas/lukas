@@ -1,19 +1,34 @@
 import { router } from "expo-router";
-import { useCallback, useState } from "react";
-import { KeyboardAvoidingView, Platform } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { type AuthError, isSixDigitCode, looksLikeEmail } from "../../src/api/auth-client";
-import { Captcha } from "../../src/auth/captcha";
+import { Captcha, leaveCaptchaPage } from "../../src/auth/captcha";
 import { useSession } from "../../src/auth/session";
-import { Body, Button, Field, Screen, Title, Toggle } from "../../src/components/ui";
+import { Body, Button, Field } from "../../src/components/ui";
 import { turnstileSiteKey, webUrl } from "../../src/config";
 import { useLocalDatabase } from "../../src/data/provider";
 import { useI18n } from "../../src/i18n/i18n";
 import type { Translate } from "../../src/i18n/translator";
 import { rememberAcceptance } from "../../src/legal/consent";
 import { useTelemetry } from "../../src/telemetry/use-telemetry";
+import { useTheme } from "../../src/theme/theme";
 
 /** En el móvil el captcha necesita la web donde vive su página; en la web es el mismo origen. */
 const siteKey = turnstileSiteKey && (Platform.OS === "web" || webUrl) ? turnstileSiteKey : null;
+
+/** Ancho de la tarjeta: cómoda en el teléfono y centrada en el escritorio. */
+const CARD_MAX_WIDTH = 440;
+
+const serif = Platform.select({ web: "Georgia, 'Times New Roman', serif", ios: "Georgia" });
 
 const describe = (t: Translate, error: AuthError): string => {
   switch (error.kind) {
@@ -26,10 +41,11 @@ const describe = (t: Translate, error: AuthError): string => {
   }
 };
 
-/** Acceso sin contraseña: correo → código de 6 dígitos. */
+/** Acceso sin contraseña: correo → código de 6 dígitos. El captcha corre solo, sin botón. */
 export default function SignIn() {
   const telemetry = useTelemetry();
   const { t, locale } = useI18n();
+  const { colors, space, radius, fontSize, fontWeight } = useTheme();
   const { client, signIn } = useSession();
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
@@ -42,13 +58,19 @@ export default function SignIn() {
   // Cada token de Turnstile sirve una sola vez: tras usarlo se monta un widget nuevo.
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaRound, setCaptchaRound] = useState(0);
+  // Si la persona pide el código antes de que termine la verificación, se envía al terminar.
+  const [waitingCaptcha, setWaitingCaptcha] = useState(false);
   const onCaptcha = useCallback((token: string | null) => setCaptchaToken(token), []);
 
   const sendCode = async () => {
     const address = email.trim().toLowerCase();
     if (!looksLikeEmail(address)) return setError(t("signIn.invalidEmail"));
     if (!accepted) return setError(t("legal.signIn.required"));
-    if (siteKey && !captchaToken) return setError(t("signIn.captchaRequired"));
+    if (siteKey && !captchaToken) {
+      setError(null);
+      return setWaitingCaptcha(true);
+    }
+    setWaitingCaptcha(false);
     setBusy(true);
     setError(null);
     const result = await client.sendCode(address, captchaToken);
@@ -61,6 +83,12 @@ export default function SignIn() {
     setEmail(address);
     setStep("code");
   };
+
+  const pending = useRef(sendCode);
+  pending.current = sendCode;
+  useEffect(() => {
+    if (waitingCaptcha && captchaToken) void pending.current();
+  }, [waitingCaptcha, captchaToken]);
 
   const verify = async () => {
     if (!isSixDigitCode(code)) return setError(t("signIn.invalidCode"));
@@ -75,81 +103,271 @@ export default function SignIn() {
     if (database.status === "ready") await rememberAcceptance(database.db).catch(() => undefined);
     telemetry.track("signed_in");
     await signIn(result.value);
+    leaveCaptchaPage();
   };
 
-  return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+  const link = (label: string, href: "/legal/privacy" | "/legal/terms") => (
+    <Text
+      accessibilityRole="link"
+      onPress={() => router.push(href)}
+      style={{ color: colors.primary, fontWeight: fontWeight.medium }}
     >
-      <Screen>
-        <Title>{t("signIn.title")}</Title>
-        {step === "email" ? (
-          <>
-            <Body muted>{t("signIn.subtitle")}</Body>
-            <Field
-              testID="signin-email"
-              label={t("signIn.email")}
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              returnKeyType="send"
-              onSubmitEditing={sendCode}
-            />
-            <Toggle
-              testID="signin-accept"
-              label={t("legal.signIn.accept")}
-              value={accepted}
-              onChange={setAccepted}
-            />
-            <Button
-              variant="plain"
-              label={t("legal.privacy")}
-              onPress={() => router.push("/legal/privacy")}
-            />
-            <Button
-              variant="plain"
-              label={t("legal.terms")}
-              onPress={() => router.push("/legal/terms")}
-            />
-            {siteKey ? (
-              <Captcha key={captchaRound} siteKey={siteKey} lang={locale} onToken={onCaptcha} />
-            ) : null}
-            {error ? <Body tone="error">{error}</Body> : null}
-            <Button label={t("signIn.sendCode")} onPress={sendCode} busy={busy} />
-          </>
-        ) : (
-          <>
-            <Body muted>{t("signIn.codeSentTo", { email })}</Body>
-            <Field
-              testID="signin-code"
-              label={t("signIn.code")}
-              value={code}
-              onChangeText={(v) => setCode(v.replace(/\D/g, "").slice(0, 6))}
-              autoComplete="one-time-code"
-              keyboardType="number-pad"
-              textContentType="oneTimeCode"
-              maxLength={6}
-              returnKeyType="done"
-              onSubmitEditing={verify}
-            />
-            {error ? <Body tone="error">{error}</Body> : null}
-            <Button label={t("signIn.verify")} onPress={verify} busy={busy} />
-            <Button
-              variant="plain"
-              label={t("signIn.changeEmail")}
-              onPress={() => {
-                setStep("email");
-                setCode("");
-                setError(null);
-              }}
-            />
-          </>
-        )}
-      </Screen>
-    </KeyboardAvoidingView>
+      {label}
+    </Text>
+  );
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: "center",
+            padding: space.lg,
+            gap: space.lg,
+          }}
+        >
+          <View
+            style={{
+              width: "100%",
+              maxWidth: CARD_MAX_WIDTH,
+              alignSelf: "center",
+              backgroundColor: colors.surface,
+              borderRadius: radius.lg + 8,
+              borderWidth: 1,
+              borderColor: colors.border,
+              padding: space.xl,
+              gap: space.lg,
+              shadowColor: "#0B1B2B",
+              shadowOpacity: 0.08,
+              shadowRadius: 24,
+              shadowOffset: { width: 0, height: 8 },
+              elevation: 3,
+            }}
+          >
+            <View style={{ alignItems: "center", gap: space.md }}>
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: radius.lg,
+                  backgroundColor: colors.primary,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text
+                  style={{
+                    color: colors.onPrimary,
+                    fontSize: 28,
+                    fontWeight: fontWeight.bold,
+                    fontFamily: serif,
+                  }}
+                >
+                  L
+                </Text>
+              </View>
+              <View
+                style={{
+                  paddingHorizontal: space.md,
+                  paddingVertical: space.xs,
+                  borderRadius: radius.pill,
+                  backgroundColor: `${colors.primary}1A`,
+                }}
+              >
+                <Text
+                  style={{
+                    color: colors.primary,
+                    fontSize: fontSize.caption,
+                    fontWeight: fontWeight.medium,
+                  }}
+                >
+                  🔒 {t("signIn.badge")}
+                </Text>
+              </View>
+              <Text
+                accessibilityRole="header"
+                style={{
+                  color: colors.text,
+                  fontSize: 28,
+                  fontWeight: fontWeight.bold,
+                  fontFamily: serif,
+                  textAlign: "center",
+                }}
+              >
+                {step === "email" ? t("signIn.title") : t("signIn.codeTitle")}
+              </Text>
+              <Text
+                style={{
+                  color: colors.textMuted,
+                  fontSize: fontSize.body,
+                  lineHeight: fontSize.body * 1.45,
+                  textAlign: "center",
+                }}
+              >
+                {step === "email" ? t("signIn.subtitle") : t("signIn.codeSentTo", { email })}
+              </Text>
+            </View>
+
+            {step === "email" ? (
+              <View style={{ gap: space.md }}>
+                <Field
+                  testID="signin-email"
+                  label={t("signIn.email")}
+                  placeholder={t("signIn.emailPlaceholder")}
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                  autoComplete="email"
+                  keyboardType="email-address"
+                  textContentType="emailAddress"
+                  returnKeyType="send"
+                  onSubmitEditing={sendCode}
+                />
+                <View style={{ flexDirection: "row", alignItems: "flex-start", gap: space.sm }}>
+                  <Pressable
+                    testID="signin-accept"
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: accepted }}
+                    accessibilityLabel={t("legal.signIn.accept")}
+                    onPress={() => setAccepted((v) => !v)}
+                    hitSlop={12}
+                    style={{
+                      width: 22,
+                      height: 22,
+                      marginTop: 1,
+                      borderRadius: radius.sm,
+                      borderWidth: 2,
+                      borderColor: accepted ? colors.primary : colors.border,
+                      backgroundColor: accepted ? colors.primary : colors.surface,
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {accepted ? (
+                      <Text style={{ color: colors.onPrimary, fontSize: 14, lineHeight: 16 }}>
+                        ✓
+                      </Text>
+                    ) : null}
+                  </Pressable>
+                  <Text
+                    style={{
+                      flex: 1,
+                      color: colors.text,
+                      fontSize: fontSize.caption + 1,
+                      lineHeight: (fontSize.caption + 1) * 1.5,
+                    }}
+                  >
+                    {t("signIn.acceptPrefix")} {link(t("legal.privacy"), "/legal/privacy")}{" "}
+                    {t("signIn.acceptAnd")} {link(t("legal.terms"), "/legal/terms")}.
+                  </Text>
+                </View>
+                {error ? <Body tone="error">{error}</Body> : null}
+                {waitingCaptcha ? <Body muted>{t("signIn.captchaRequired")}</Body> : null}
+                <PillButton
+                  label={t("signIn.sendCode")}
+                  onPress={sendCode}
+                  busy={busy || waitingCaptcha}
+                />
+                {siteKey ? (
+                  <Captcha key={captchaRound} siteKey={siteKey} lang={locale} onToken={onCaptcha} />
+                ) : null}
+              </View>
+            ) : (
+              <View style={{ gap: space.md }}>
+                <Field
+                  testID="signin-code"
+                  label={t("signIn.code")}
+                  placeholder="••••••"
+                  value={code}
+                  onChangeText={(v) => setCode(v.replace(/\D/g, "").slice(0, 6))}
+                  autoComplete="one-time-code"
+                  keyboardType="number-pad"
+                  textContentType="oneTimeCode"
+                  maxLength={6}
+                  returnKeyType="done"
+                  onSubmitEditing={verify}
+                  style={{
+                    textAlign: "center",
+                    fontSize: 24,
+                    letterSpacing: 8,
+                    fontWeight: fontWeight.bold,
+                  }}
+                />
+                {error ? <Body tone="error">{error}</Body> : null}
+                <PillButton label={t("signIn.verify")} onPress={verify} busy={busy} />
+                <Button
+                  variant="plain"
+                  label={t("signIn.changeEmail")}
+                  onPress={() => {
+                    setStep("email");
+                    setCode("");
+                    setError(null);
+                  }}
+                />
+              </View>
+            )}
+          </View>
+          <Text
+            style={{
+              maxWidth: CARD_MAX_WIDTH,
+              alignSelf: "center",
+              color: colors.textMuted,
+              fontSize: fontSize.caption,
+              textAlign: "center",
+            }}
+          >
+            {t("signIn.footer")}
+          </Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+/** Botón principal redondeado, como píldora, del ancho de la tarjeta. */
+function PillButton({
+  label,
+  onPress,
+  busy,
+}: {
+  readonly label: string;
+  readonly onPress: () => void;
+  readonly busy: boolean;
+}) {
+  const { colors, space, radius, fontSize, fontWeight } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ busy, disabled: busy }}
+      disabled={busy}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 52,
+        alignItems: "center",
+        justifyContent: "center",
+        paddingHorizontal: space.lg,
+        borderRadius: radius.pill,
+        backgroundColor: colors.primary,
+        opacity: busy ? 0.7 : pressed ? 0.85 : 1,
+      })}
+    >
+      {busy ? (
+        <ActivityIndicator color={colors.onPrimary} />
+      ) : (
+        <Text
+          style={{ color: colors.onPrimary, fontSize: fontSize.body, fontWeight: fontWeight.bold }}
+        >
+          {label}
+        </Text>
+      )}
+    </Pressable>
   );
 }
