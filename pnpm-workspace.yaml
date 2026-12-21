@@ -42,3 +42,8 @@ overrides:
   # node-forge de @expo/cli (GHSA-w73w-hhm4-q25p) y terser de vite (GHSA-6jpm-p5cq-9q44).
   "@expo/cli>node-forge": 1.4.4
   "terser@>=5.0.0 <5.51.3": 5.51.3
+  # vite de vitest (GHSA-p4f5-76q4-ffq7), semver (GHSA-rfgr-cjwv-66j6) y css-what de
+  # react-native-svg > css-select (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff).
+  "vite@>=8.0.0 <8.3.7": 8.3.7
+  "semver@>=7.0.0 <7.8.6": 7.8.6
+  "css-what@<8.1.0": 8.1.0
