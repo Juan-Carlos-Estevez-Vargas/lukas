@@ -29,6 +29,7 @@ import { useDeviceSecurity } from "../../src/security/use-device-security";
 import { syncLine as describeSync } from "../../src/sync/text";
 import { useSync } from "../../src/sync/use-sync";
 import { useTelemetry } from "../../src/telemetry/use-telemetry";
+import { useCoach } from "../../src/tutorial/coach";
 import { restartTutorial } from "../../src/tutorial/tutorial";
 import { TipCard } from "../../src/tutorial/tutorial-cards";
 
@@ -36,6 +37,7 @@ const devices = createDeviceClient(apiUrl);
 
 export default function Settings() {
   const { t, locale } = useI18n();
+  const startTour = useCoach().start;
   const { signOut, state: session } = useSession();
   const security = useDeviceSecurity();
   const telemetry = useTelemetry();
@@ -258,7 +260,9 @@ export default function Settings() {
               void restartTutorial(db).then(
                 () => {
                   setTutorialNote(true);
-                  router.push("/tour");
+                  // El recorrido va sobre el Resumen: se vuelve a él y arranca ahí.
+                  router.navigate("/(tabs)");
+                  setTimeout(startTour, 300);
                 },
                 () => undefined,
               )

@@ -19,6 +19,7 @@ import { DeviceSecurityProvider } from "../src/security/use-device-security";
 import { SyncProvider } from "../src/sync/use-sync";
 import { TelemetryProvider } from "../src/telemetry/use-telemetry";
 import { ThemeProvider } from "../src/theme/theme";
+import { CoachProvider } from "../src/tutorial/coach";
 
 export default function RootLayout() {
   usePushLinks();
@@ -39,10 +40,12 @@ export default function RootLayout() {
                               <BudgetAlertsProvider>
                                 <RecurringProvider>
                                   <AppLockProvider>
-                                    <StatusBar style="auto" />
-                                    <Stack screenOptions={{ headerShown: false }} />
-                                    <ConsentGate />
-                                    <LockGate />
+                                    <CoachProvider>
+                                      <StatusBar style="auto" />
+                                      <Stack screenOptions={{ headerShown: false }} />
+                                      <ConsentGate />
+                                      <LockGate />
+                                    </CoachProvider>
                                   </AppLockProvider>
                                 </RecurringProvider>
                               </BudgetAlertsProvider>

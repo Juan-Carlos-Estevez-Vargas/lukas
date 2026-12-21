@@ -39,6 +39,20 @@ export const TOUR_SLIDES = [
 export type TourSlide = (typeof TOUR_SLIDES)[number];
 
 /**
+ * Parte de la pantalla que resalta cada paso del recorrido (FIN-416): el recorrido va sobre la app
+ * real, no en láminas aparte. `null` muestra la burbuja centrada.
+ */
+export const TOUR_TARGETS: Record<TourSlide, string | null> = {
+  welcome: null,
+  summary: "home.header",
+  movements: "home.add",
+  budgets: "tab.budgets",
+  reports: "tab.reports",
+  assistant: "home.assistant",
+  privacy: "tab.settings",
+};
+
+/**
  * Lo que se guarda: pasos marcados a mano, consejos vistos, si se ocultó la lista y si ya se vio
  * (o se saltó) el recorrido.
  */

@@ -1,17 +1,28 @@
 import { type Account, Money, type RateTable } from "@lukas/domain";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { civilDate } from "../../src/accounts/credit-card";
 import { groupAccounts } from "../../src/accounts/templates";
 import { pendingCount } from "../../src/capture/ingest";
 import { useCaptureVersion } from "../../src/capture/use-capture";
 import { Fab } from "../../src/components/quick";
-import { Body, Button, Screen, Title, Toggle } from "../../src/components/ui";
+import {
+  Avatar,
+  avatarColor,
+  Body,
+  elevation,
+  Screen,
+  Surface,
+  Title,
+  Toggle,
+} from "../../src/components/ui";
 import { e2eMode } from "../../src/config";
 import { sqliteAccounts } from "../../src/data/ledger-sqlite";
 import { useLocalDatabase } from "../../src/data/provider";
 import { useDiscreet } from "../../src/display/discreet";
+import { CONTENT_MAX_WIDTH, isDesktop } from "../../src/display/layout";
 import { formatCivilDate } from "../../src/format/date";
 import { formatMoney } from "../../src/format/money";
 import {
@@ -42,6 +53,8 @@ import { parseCivil } from "../../src/recurring/recurring";
 import { useRecurring } from "../../src/recurring/use-recurring";
 import { useDeviceSecurity } from "../../src/security/use-device-security";
 import { useSync } from "../../src/sync/use-sync";
+import { useTheme } from "../../src/theme/theme";
+import { TourTarget, useCoach } from "../../src/tutorial/coach";
 import { shouldShowTour } from "../../src/tutorial/tutorial";
 import { FirstStepsCard, TipCard } from "../../src/tutorial/tutorial-cards";
 import { updateWidgets } from "../../src/widgets/bridge";
@@ -54,6 +67,11 @@ interface Row {
 
 export default function Summary() {
   const { t, locale } = useI18n();
+  const { colors, space, radius, fontSize, fontWeight } = useTheme();
+  const { width } = useWindowDimensions();
+  const desktop = isDesktop(width)
+    ? { width: "100%" as const, maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center" as const }
+    : null;
   const rooted = useDeviceSecurity().rootSignals.length > 0;
   const { discreet } = useDiscreet();
   const database = useLocalDatabase();
@@ -78,18 +96,20 @@ export default function Summary() {
   // La primera vez que se llega al Resumen se abre el recorrido guiado. En e2e no: los flujos de
   // Maestro esperan el Resumen directo.
   const db = database.status === "ready" ? database.db : null;
+  const coach = useCoach();
+  const startTour = coach.start;
   useEffect(() => {
     if (!db || e2eMode) return;
     let active = true;
     void shouldShowTour(db)
       .then((show) => {
-        if (active && show) router.push("/tour");
+        if (active && show) startTour();
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [db]);
+  }, [db, startTour]);
 
   useEffect(() => {
     if (!available) return;
@@ -170,78 +190,221 @@ export default function Summary() {
     return parsed.ok ? formatMoney(parsed.value, { locale, alwaysShowCents: true }) : rate;
   };
 
+  const accountRows = groupAccounts(rows);
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 80 }}>
-        {rooted ? <Body tone="error">{t("security.rooted")}</Body> : null}
-        {database.status === "ready" ? (
-          <>
-            <TipCard db={database.db} tip="summary" />
-            <FirstStepsCard db={database.db} reload={version + synced + captured + loads} />
-          </>
-        ) : null}
-        <InboxCard count={pending} onOpen={() => router.push("/inbox")} />
-        <Button
-          label={t("assistant.open")}
-          variant="plain"
-          onPress={() => router.push("/assistant")}
-        />
-        {database.status === "ready" ? (
-          <InsightsCard db={database.db} reload={version + synced + captured + loads} />
-        ) : null}
-        {available ? <AvailableCard data={available} /> : null}
-        <TopCategoriesCard data={top} />
-        <ProjectionAlertCard
-          data={risky}
-          onOpen={(account) => router.push({ pathname: "/(tabs)/reports", params: { account } })}
-        />
-        <UpcomingCard data={upcoming} />
-        <Body muted>{t("summary.netWorth")}</Body>
-        {worth ? <Title>{fmt(worth.total)}</Title> : null}
-        {hasUsd && usd && usdDay ? (
-          <Body muted>
-            {t("summary.trm", {
-              rate: trmText(usd.rate),
-              date: formatCivilDate(usdDay, locale),
-            })}
-          </Body>
-        ) : null}
-        {worth && worth.missing.length > 0 ? (
-          <Body muted>{t("summary.noRate", { currencies: worth.missing.join(", ") })}</Body>
-        ) : null}
-        {rows.length === 0 ? <Body muted>{t("summary.empty")}</Body> : null}
-        {groupAccounts(rows).map(({ group, rows: items }) => (
-          <View key={group} style={{ gap: 4 }}>
-            <Body muted>{t(`groups.${group}` as MessageKey)}</Body>
-            {items.map((r) => (
-              <Pressable
-                key={r.account.id}
-                accessibilityRole="button"
-                onPress={() => router.push(`/accounts/${r.account.id}`)}
+    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.header }}>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: colors.background }}
+        contentContainerStyle={{ paddingBottom: 96 }}
+      >
+        <TourTarget id="home.header">
+          <View
+            style={{
+              backgroundColor: colors.header,
+              paddingHorizontal: space.lg,
+              paddingTop: space.lg,
+              paddingBottom: space.xxl + space.lg,
+              gap: space.xs,
+              borderBottomLeftRadius: radius.lg + 6,
+              borderBottomRightRadius: radius.lg + 6,
+            }}
+          >
+            <View style={[{ gap: space.xs }, desktop]}>
+              <Text style={{ color: colors.onHeaderMuted, fontSize: fontSize.body }}>
+                {t("summary.netWorth")}
+              </Text>
+              <Text
+                testID="summary-networth"
                 style={{
-                  minHeight: 44,
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  opacity: r.account.archivedAt ? 0.6 : 1,
+                  color: colors.onHeader,
+                  fontSize: 34,
+                  fontWeight: fontWeight.bold,
+                  letterSpacing: -0.5,
                 }}
               >
-                <Body>{r.account.name}</Body>
-                <Body>{fmt(r.balance)}</Body>
-              </Pressable>
-            ))}
+                {worth ? fmt(worth.total) : " "}
+              </Text>
+              {hasUsd && usd && usdDay ? (
+                <Text style={{ color: colors.onHeaderMuted, fontSize: fontSize.caption }}>
+                  {t("summary.trm", {
+                    rate: trmText(usd.rate),
+                    date: formatCivilDate(usdDay, locale),
+                  })}
+                </Text>
+              ) : null}
+              {worth && worth.missing.length > 0 ? (
+                <Text style={{ color: colors.onHeaderMuted, fontSize: fontSize.caption }}>
+                  {t("summary.noRate", { currencies: worth.missing.join(", ") })}
+                </Text>
+              ) : null}
+            </View>
           </View>
-        ))}
-        <Button label={t("accounts.add")} onPress={() => router.push("/accounts/new")} />
-        <Toggle
-          label={t("accounts.showArchived")}
-          value={showArchived}
-          onChange={setShowArchived}
-        />
+        </TourTarget>
+
+        <View
+          style={[{ gap: space.md, paddingHorizontal: space.lg, marginTop: -space.xxl }, desktop]}
+        >
+          {rooted ? <Body tone="error">{t("security.rooted")}</Body> : null}
+          {available ? <AvailableCard data={available} /> : null}
+          <TourTarget id="home.assistant">
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/assistant")}
+              style={({ pressed }) => ({
+                flexDirection: "row",
+                alignItems: "center",
+                gap: space.md,
+                padding: space.md,
+                borderRadius: radius.lg,
+                backgroundColor: colors.surface,
+                opacity: pressed ? 0.9 : 1,
+                ...elevation(1),
+              })}
+            >
+              <Avatar label="?" color={colors.primary} size={36} />
+              <Text
+                style={{
+                  flex: 1,
+                  color: colors.text,
+                  fontSize: fontSize.body,
+                  fontWeight: fontWeight.medium,
+                }}
+              >
+                {t("assistant.open")}
+              </Text>
+              <Text style={{ color: colors.textMuted, fontSize: fontSize.title }}>›</Text>
+            </Pressable>
+          </TourTarget>
+          {database.status === "ready" ? (
+            <>
+              <TipCard db={database.db} tip="summary" />
+              <FirstStepsCard db={database.db} reload={version + synced + captured + loads} />
+            </>
+          ) : null}
+          <InboxCard count={pending} onOpen={() => router.push("/inbox")} />
+          {database.status === "ready" ? (
+            <InsightsCard db={database.db} reload={version + synced + captured + loads} />
+          ) : null}
+          <ProjectionAlertCard
+            data={risky}
+            onOpen={(account) => router.push({ pathname: "/(tabs)/reports", params: { account } })}
+          />
+
+          <Surface padded={false}>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                paddingHorizontal: space.lg,
+                paddingTop: space.lg,
+                paddingBottom: space.xs,
+              }}
+            >
+              <Text
+                style={{ color: colors.text, fontSize: fontSize.body, fontWeight: fontWeight.bold }}
+              >
+                {t("summary.accounts")}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={10}
+                onPress={() => router.push("/accounts/new")}
+              >
+                <Text
+                  style={{
+                    color: colors.primary,
+                    fontSize: fontSize.body,
+                    fontWeight: fontWeight.medium,
+                  }}
+                >
+                  {t("accounts.add")}
+                </Text>
+              </Pressable>
+            </View>
+            {rows.length === 0 ? (
+              <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg }}>
+                <Body muted>{t("summary.empty")}</Body>
+              </View>
+            ) : null}
+            {accountRows.map(({ group, rows: items }) => (
+              <View key={group}>
+                <Text
+                  style={{
+                    color: colors.textMuted,
+                    fontSize: fontSize.caption,
+                    fontWeight: fontWeight.medium,
+                    textTransform: "uppercase",
+                    letterSpacing: 0.6,
+                    paddingHorizontal: space.lg,
+                    paddingTop: space.md,
+                    paddingBottom: space.xs,
+                  }}
+                >
+                  {t(`groups.${group}` as MessageKey)}
+                </Text>
+                {items.map((r) => (
+                  <Pressable
+                    key={r.account.id}
+                    accessibilityRole="button"
+                    onPress={() => router.push(`/accounts/${r.account.id}`)}
+                    style={({ pressed }) => ({
+                      minHeight: 56,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: space.md,
+                      paddingHorizontal: space.lg,
+                      paddingVertical: space.sm,
+                      backgroundColor: pressed ? colors.background : "transparent",
+                      opacity: r.account.archivedAt ? 0.6 : 1,
+                    })}
+                  >
+                    <Avatar label={r.account.name} color={avatarColor(r.account.name)} />
+                    <Text
+                      numberOfLines={1}
+                      style={{ flex: 1, color: colors.text, fontSize: fontSize.body }}
+                    >
+                      {r.account.name}
+                    </Text>
+                    <Text
+                      style={{
+                        color: r.balance.isNegative() ? colors.expense : colors.text,
+                        fontSize: fontSize.body,
+                        fontWeight: fontWeight.bold,
+                      }}
+                    >
+                      {fmt(r.balance)}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            ))}
+            <View style={{ paddingHorizontal: space.lg, paddingBottom: space.sm }}>
+              <Toggle
+                label={t("accounts.showArchived")}
+                value={showArchived}
+                onChange={setShowArchived}
+              />
+            </View>
+          </Surface>
+
+          <TopCategoriesCard data={top} />
+          <UpcomingCard data={upcoming} />
+        </View>
       </ScrollView>
       {rows.length > 0 ? (
-        <Fab label={t("movement.add")} onPress={() => router.push("/movement/new")} />
+        <TourTarget
+          id="home.add"
+          style={{
+            position: "absolute",
+            right: space.lg,
+            bottom: space.lg,
+            borderRadius: radius.pill,
+          }}
+        >
+          <Fab inline label={t("movement.add")} onPress={() => router.push("/movement/new")} />
+        </TourTarget>
       ) : null}
-    </Screen>
+    </SafeAreaView>
   );
 }

@@ -1,7 +1,7 @@
 import { Money } from "@lukas/domain";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
-import { Body, Button } from "../components/ui";
+import { Body, Button, elevation } from "../components/ui";
 import { useDiscreet } from "../display/discreet";
 import { formatCivilDate } from "../format/date";
 import { formatMoney } from "../format/money";
@@ -17,20 +17,21 @@ export function Card({
   readonly title: string;
   readonly children: ReactNode;
 }) {
-  const { colors, space, radius } = useTheme();
+  const { colors, space, radius, fontSize, fontWeight } = useTheme();
   return (
     <View
       accessibilityRole="summary"
       style={{
-        gap: space.xs,
-        padding: space.md,
-        borderRadius: radius.md,
-        borderWidth: 1,
-        borderColor: colors.border,
+        gap: space.sm,
+        padding: space.lg,
+        borderRadius: radius.lg,
         backgroundColor: colors.surface,
+        ...elevation(1),
       }}
     >
-      <Body muted>{title}</Body>
+      <Text style={{ color: colors.text, fontSize: fontSize.body, fontWeight: fontWeight.bold }}>
+        {title}
+      </Text>
       {children}
     </View>
   );

@@ -23,6 +23,7 @@ import {
   restartTutorial,
   shouldShowTour,
   TOUR_SLIDES,
+  TOUR_TARGETS,
   tourPosition,
   tutorialProgress,
 } from "./tutorial";
@@ -141,6 +142,14 @@ describe("primeros pasos", () => {
 });
 
 describe("recorrido guiado", () => {
+  it("cada paso resalta una parte distinta de la app, salvo la bienvenida", () => {
+    const targets = TOUR_SLIDES.map((slide) => TOUR_TARGETS[slide]);
+    expect(targets[0]).toBeNull();
+    const rest = targets.slice(1);
+    expect(rest.every((t) => typeof t === "string")).toBe(true);
+    expect(new Set(rest).size).toBe(rest.length);
+  });
+
   it("se abre solo una vez: al terminarlo o saltarlo ya no vuelve", async () => {
     const { db } = await onboarded(false);
     expect(await shouldShowTour(db)).toBe(true);
