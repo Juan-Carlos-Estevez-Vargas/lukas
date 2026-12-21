@@ -121,6 +121,10 @@ jobs:
           # Errores 5xx a Sentry (FIN-406) y remitente del correo (FIN-502); ninguno es secreto.
           SENTRY_DSN_API: ${{ vars.SENTRY_DSN_API }}
           MAIL_FROM: ${{ vars.MAIL_FROM }}
+          # Correo por SMTP (Gmail con contraseña de aplicación): entrega el código a cualquier
+          # dirección sin dominio propio. La cuenta va en vars; la contraseña, en secrets.
+          SMTP_USER: ${{ vars.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: |
           umask 077
           secrets="$RUNNER_TEMP/secrets.env"
@@ -131,12 +135,15 @@ jobs:
             | jq -e 'map(.name) | index("BETTER_AUTH_SECRET")' > /dev/null; then
             echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> "$secrets"
           fi
+          # Gmail muestra la contraseña de aplicación con espacios; se quitan antes de guardarla.
+          if [ -n "$SMTP_PASSWORD" ]; then echo "SMTP_PASSWORD=${SMTP_PASSWORD// /}" >> "$secrets"; fi
           version=$(jq -r .version package.json)
           # CLOUDFLARE_ACCOUNT_ID arma la URL de Workers AI (FIN-306); sin ella el asistente queda apagado.
           extra=()
           if [ -n "$WOMPI_PUBLIC_KEY" ]; then extra+=(--var "WOMPI_PUBLIC_KEY:$WOMPI_PUBLIC_KEY"); fi
           if [ -n "$SENTRY_DSN_API" ]; then extra+=(--var "SENTRY_DSN:$SENTRY_DSN_API"); fi
           if [ -n "$MAIL_FROM" ]; then extra+=(--var "MAIL_FROM:$MAIL_FROM"); fi
+          if [ -n "$SMTP_USER" ]; then extra+=(--var "SMTP_USER:$SMTP_USER"); fi
           for attempt in 1 2 3; do
             if pnpm exec wrangler deploy --env "$TARGET" \
               --var "AUTH_URL:$API_URL" \
@@ -162,6 +169,10 @@ jobs:
         run: |
           for i in $(seq 1 30); do
             if curl -fsS --max-time 10 "$API_URL/health" | jq -e --arg e "$TARGET" '.status == "ok" and .environment == $e'; then
+              mail=$(curl -fsS --max-time 10 "$API_URL/health" | jq -r '.mail // "none"')
+              if [ "$mail" = none ]; then
+                echo "::warning::La API no tiene proveedor de correo: nadie recibe el código (docs/correo.md)"
+              fi
               curl -fsS --max-time 10 -o /dev/null "$WEB_URL" && echo "Web OK" && exit 0
             fi
             sleep 10

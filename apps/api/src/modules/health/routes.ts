@@ -1,11 +1,14 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { createRouter } from "../../http/openapi";
+import { mailProvider } from "../auth/factory";
 
 const HealthSchema = z
   .object({
     status: z.literal("ok"),
     environment: z.enum(["development", "preview", "staging", "production"]),
     version: z.string(),
+    /** Quién envía el código de acceso; `none` significa que nadie puede entrar. */
+    mail: z.enum(["console", "smtp", "resend", "none"]),
   })
   .openapi("Health");
 
@@ -29,6 +32,7 @@ export const healthRoutes = createRouter().openapi(healthRoute, (c) =>
       status: "ok" as const,
       environment: c.env.ENVIRONMENT,
       version: c.env.APP_VERSION ?? "dev",
+      mail: mailProvider(c.env),
     },
     200,
   ),
