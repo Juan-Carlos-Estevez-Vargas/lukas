@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/neon-http";
 import type { Env } from "../../env";
 import { type Auth, createAuth } from "./auth";
 import { consoleMailer, type Mailer, resendMailer } from "./mailer";
+import { DEFAULT_SMTP_HOST, DEFAULT_SMTP_PORT, smtpMailer } from "./smtp";
 
 /** Devuelve la instancia de autenticación del entorno, o `undefined` si no está configurada. */
 export type AuthFactory = (env: Env) => Auth | undefined;
@@ -17,12 +18,39 @@ export const missingMailer: Mailer = {
 /** Remitente de pruebas de Resend: solo entrega al correo del dueño de la cuenta. */
 export const DEFAULT_MAIL_FROM = "Lukas <onboarding@resend.dev>";
 
-/** Consola en desarrollo; Resend si hay llave; si no, un mailer que se niega a enviar. */
+export type MailProvider = "console" | "smtp" | "resend" | "none";
+
+/**
+ * Proveedor de correo del entorno: consola en desarrollo; SMTP si hay cuenta y contraseña
+ * (entrega a cualquiera sin dominio propio); si no, Resend con llave; si no, ninguno.
+ */
+export const mailProvider = (env: Env): MailProvider => {
+  if (env.ENVIRONMENT === "development") return "console";
+  if (env.SMTP_USER && env.SMTP_PASSWORD) return "smtp";
+  if (env.RESEND_API_KEY) return "resend";
+  return "none";
+};
+
+/** Mailer del proveedor elegido; sin proveedor, uno que se niega a enviar. */
 export const mailerFor = (env: Env): Mailer => {
-  if (env.ENVIRONMENT === "development") return consoleMailer;
-  if (env.RESEND_API_KEY)
-    return resendMailer(env.RESEND_API_KEY, env.MAIL_FROM || DEFAULT_MAIL_FROM);
-  return missingMailer;
+  switch (mailProvider(env)) {
+    case "console":
+      return consoleMailer;
+    case "smtp": {
+      const port = Number(env.SMTP_PORT);
+      return smtpMailer({
+        host: env.SMTP_HOST || DEFAULT_SMTP_HOST,
+        port: Number.isInteger(port) && port > 0 ? port : DEFAULT_SMTP_PORT,
+        user: env.SMTP_USER ?? "",
+        password: env.SMTP_PASSWORD ?? "",
+        fromName: "Lukas",
+      });
+    }
+    case "resend":
+      return resendMailer(env.RESEND_API_KEY ?? "", env.MAIL_FROM || DEFAULT_MAIL_FROM);
+    case "none":
+      return missingMailer;
+  }
 };
 
 // Una instancia por isolate: `env` es el mismo objeto entre solicitudes, así que inicializar

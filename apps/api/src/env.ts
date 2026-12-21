@@ -47,6 +47,17 @@ export interface Env {
   readonly RESEND_API_KEY?: string;
   /** Remitente, p. ej. `Lukas <acceso@tudominio.co>`. Por defecto, el de pruebas de Resend. */
   readonly MAIL_FROM?: string;
+  /**
+   * Cuenta SMTP para el código (p. ej. una dirección de Gmail; no es secreta). Con
+   * `SMTP_PASSWORD` tiene prioridad sobre Resend y entrega a cualquier correo sin dominio propio.
+   */
+  readonly SMTP_USER?: string;
+  /** Contraseña de aplicación de esa cuenta (secreto, `wrangler secret put`). */
+  readonly SMTP_PASSWORD?: string;
+  /** Servidor SMTP con TLS implícito. Por defecto `smtp.gmail.com`. */
+  readonly SMTP_HOST?: string;
+  /** Puerto con TLS implícito. Por defecto 465. */
+  readonly SMTP_PORT?: string;
 }
 
 export interface AppContext {
