@@ -683,8 +683,10 @@ Cada tarea es independiente; se hacen en el orden que permita el presupuesto.
 
 #### FIN-502 · Correo transaccional
 
-- Tipo: `feat` · Tamaño: S · Pago: Gratis con dominio
+- Tipo: `feat` · Tamaño: S · Pago: Gratis
 - [x] Envío del código con Resend detrás del puerto `Mailer` (`docs/correo.md`)
+- [x] SMTP gratis (Gmail con contraseña de aplicación) para entregar a cualquier correo sin dominio
+- [x] `GET /health` dice qué proveedor de correo está activo
 - [ ] Dominio verificado en Resend (depende de FIN-501)
 - [x] Verificación y recuperación: el mismo código por correo, sin contraseña (ADR 0003)
 
