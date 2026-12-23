@@ -7,7 +7,7 @@ import { useSession } from "../../src/auth/session";
 import { forgetEntitlements } from "../../src/billing/entitlements";
 import { useEntitlements } from "../../src/billing/use-entitlements";
 import { notificationReader } from "../../src/capture/reader";
-import { Body, Button, Screen, Title, Toggle } from "../../src/components/ui";
+import { Body, Button, Screen, Toggle } from "../../src/components/ui";
 import { apiUrl, e2eMode } from "../../src/config";
 import { useLocalDatabase } from "../../src/data/provider";
 import { useDiscreet } from "../../src/display/discreet";
@@ -67,9 +67,8 @@ export default function Settings() {
   );
 
   return (
-    <Screen>
+    <Screen title={t("tabs.settings")}>
       <ScrollView contentContainerStyle={{ gap: 16 }} keyboardShouldPersistTaps="handled">
-        <Title>{t("tabs.settings")}</Title>
         <TipCard db={db} tip="settings" />
         <Toggle label={t("settings.discreet")} value={discreet} onChange={setDiscreet} />
         {security.available ? (
