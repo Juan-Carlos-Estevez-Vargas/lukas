@@ -29,6 +29,14 @@ export const en: Messages = {
   "signIn.acceptPrefix": "I authorize the processing of my data under the",
   "signIn.acceptAnd": "and accept the",
   "signIn.footer": "Your finances are stored encrypted. We'll never ask for your bank passwords.",
+  "signIn.continueAsGuest": "Continue without an account",
+  "signIn.guestData": "What you recorded without an account will be saved to it when you sign in.",
+  "guest.title": "You're using Lukas without an account",
+  "guest.body":
+    "Your data is only on this phone: if you lose it, switch phones or uninstall the app, it's gone.",
+  "guest.bodyWeb":
+    "Your data only lives in this tab and is erased when you close it. Sign in to keep it.",
+  "guest.signIn": "Sign in",
   "summary.empty": "No transactions yet. Your balance and monthly spending will show up here.",
   "transactions.empty": "Your income and expenses will show up here.",
   "budgets.empty": "Create your first budget to keep your spending in check.",

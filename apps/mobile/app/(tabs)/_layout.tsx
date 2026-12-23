@@ -1,5 +1,6 @@
 import { Redirect, Tabs } from "expo-router";
 import { type ColorValue, useWindowDimensions } from "react-native";
+import { GuestFrame } from "../../src/auth/guest-banner";
 import { useSession } from "../../src/auth/session";
 import { TabIcon, type TabIconName } from "../../src/components/tab-icons";
 import { Body, Button, Loading, Screen, Title } from "../../src/components/ui";
@@ -33,7 +34,6 @@ export default function TabsLayout() {
   const { width } = useWindowDimensions();
   const desktop = isDesktop(width);
   if (state.status === "loading") return <Loading />;
-  if (state.status === "signedOut") return <Redirect href="/(auth)/sign-in" />;
   if (onboarding.status === "checking") return <Loading />;
   if (onboarding.status === "pending") return <Redirect href="/(onboarding)/welcome" />;
   if (onboarding.status === "offline") {
@@ -46,47 +46,49 @@ export default function TabsLayout() {
     );
   }
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        // En escritorio el menú va a la izquierda, como en cualquier app web de finanzas.
-        tabBarPosition: desktop ? "left" : "bottom",
-        tabBarVariant: desktop ? "material" : "uikit",
-        tabBarLabelPosition: desktop ? "beside-icon" : "below-icon",
-        tabBarLabelStyle: { fontWeight: "600" },
-        tabBarStyle: desktop
-          ? { backgroundColor: colors.surface, borderRightColor: colors.border, minWidth: 200 }
-          : {
-              backgroundColor: colors.surface,
-              borderTopColor: colors.border,
-              height: 64,
-              paddingTop: 6,
-              paddingBottom: 8,
-            },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{ title: t("tabs.summary"), tabBarIcon: icon("summary") }}
-      />
-      <Tabs.Screen
-        name="transactions"
-        options={{ title: t("tabs.transactions"), tabBarIcon: icon("transactions") }}
-      />
-      <Tabs.Screen
-        name="reports"
-        options={{ title: t("tabs.reports"), tabBarIcon: icon("reports") }}
-      />
-      <Tabs.Screen
-        name="budgets"
-        options={{ title: t("tabs.budgets"), tabBarIcon: icon("budgets") }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{ title: t("tabs.settings"), tabBarIcon: icon("settings") }}
-      />
-    </Tabs>
+    <GuestFrame>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.textMuted,
+          // En escritorio el menú va a la izquierda, como en cualquier app web de finanzas.
+          tabBarPosition: desktop ? "left" : "bottom",
+          tabBarVariant: desktop ? "material" : "uikit",
+          tabBarLabelPosition: desktop ? "beside-icon" : "below-icon",
+          tabBarLabelStyle: { fontWeight: "600" },
+          tabBarStyle: desktop
+            ? { backgroundColor: colors.surface, borderRightColor: colors.border, minWidth: 200 }
+            : {
+                backgroundColor: colors.surface,
+                borderTopColor: colors.border,
+                height: 64,
+                paddingTop: 6,
+                paddingBottom: 8,
+              },
+        }}
+      >
+        <Tabs.Screen
+          name="index"
+          options={{ title: t("tabs.summary"), tabBarIcon: icon("summary") }}
+        />
+        <Tabs.Screen
+          name="transactions"
+          options={{ title: t("tabs.transactions"), tabBarIcon: icon("transactions") }}
+        />
+        <Tabs.Screen
+          name="reports"
+          options={{ title: t("tabs.reports"), tabBarIcon: icon("reports") }}
+        />
+        <Tabs.Screen
+          name="budgets"
+          options={{ title: t("tabs.budgets"), tabBarIcon: icon("budgets") }}
+        />
+        <Tabs.Screen
+          name="settings"
+          options={{ title: t("tabs.settings"), tabBarIcon: icon("settings") }}
+        />
+      </Tabs>
+    </GuestFrame>
   );
 }
