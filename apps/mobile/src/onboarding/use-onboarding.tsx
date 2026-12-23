@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { useSession } from "../auth/session";
 import { e2eMode } from "../config";
 import { newId } from "../data/ids";
 import { useLocalDatabase } from "../data/provider";
@@ -29,11 +30,12 @@ const OnboardingContext = createContext<Onboarding | null>(null);
 export function OnboardingProvider({ children }: { readonly children: ReactNode }) {
   const database = useLocalDatabase();
   const sync = useSync();
+  const { state: session } = useSession();
   const [status, setStatus] = useState<OnboardingStatus>("checking");
   // En la web la base empieza vacía: hay que esperar al primer sync antes de decidir. En las
-  // pruebas E2E no hay servidor, así que no se espera.
+  // pruebas E2E no hay servidor, así que no se espera. Sin sesión (FIN-417) no hay nada que bajar.
   const firstSync =
-    database.status !== "ready" || database.persistent || e2eMode
+    database.status !== "ready" || database.persistent || e2eMode || session.status === "signedOut"
       ? "n/a"
       : sync.status?.lastSyncedAt
         ? "ok"
