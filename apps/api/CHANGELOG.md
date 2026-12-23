@@ -1,5 +1,11 @@
 # @lukas/api
 
+## 0.4.1
+
+### Patch Changes
+
+- b0e64f2: Actualiza better-auth a 1.7.16 y hono a 4.13.26 por avisos de seguridad.
+
 ## 0.4.0
 
 ### Minor Changes
