@@ -6,7 +6,7 @@ import { Pressable, Text, View } from "react-native";
 import { assistantEnabled } from "../../src/assistant/settings";
 import { useEntitlements } from "../../src/billing/use-entitlements";
 import { Chip, ChipRow, Fab } from "../../src/components/quick";
-import { Body, Button, Field, Screen, Title } from "../../src/components/ui";
+import { Body, Button, Field, Screen } from "../../src/components/ui";
 import { sqliteAccounts } from "../../src/data/ledger-sqlite";
 import { useLocalDatabase } from "../../src/data/provider";
 import { useDiscreet } from "../../src/display/discreet";
@@ -125,8 +125,7 @@ export default function Transactions() {
 
   if (!db) {
     return (
-      <Screen>
-        <Title>{t("tabs.transactions")}</Title>
+      <Screen title={t("tabs.transactions")}>
         <Body muted>{t("summary.unavailable")}</Body>
       </Screen>
     );
@@ -137,8 +136,7 @@ export default function Transactions() {
     set(current === value ? null : value);
 
   return (
-    <Screen>
-      <Title>{t("tabs.transactions")}</Title>
+    <Screen title={t("tabs.transactions")}>
       <TipCard db={db} tip="transactions" />
       <Field
         label={t("list.search")}
