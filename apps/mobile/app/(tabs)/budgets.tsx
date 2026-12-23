@@ -46,8 +46,7 @@ export default function Budgets() {
 
   if (!db) {
     return (
-      <Screen>
-        <Title>{t("tabs.budgets")}</Title>
+      <Screen title={t("tabs.budgets")}>
         <Body muted>{t("summary.unavailable")}</Body>
       </Screen>
     );
@@ -58,9 +57,8 @@ export default function Budgets() {
     whole.amountMinor > 0n ? Number((part.amountMinor * 100n) / whole.amountMinor) : 0;
 
   return (
-    <Screen>
+    <Screen title={t("tabs.budgets")}>
       <ScrollView contentContainerStyle={{ gap: 16 }}>
-        <Title>{t("tabs.budgets")}</Title>
         <TipCard db={db} tip="budgets" />
         {views.length === 0 ? <Body muted>{t("budgets.empty")}</Body> : null}
         {views.map(({ budget, category, status }) => (

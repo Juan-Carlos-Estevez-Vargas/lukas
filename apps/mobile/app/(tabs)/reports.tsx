@@ -8,7 +8,7 @@ import { HeatmapChart } from "../../src/charts/heatmap-chart";
 import { LineChart } from "../../src/charts/line-chart";
 import { SankeyChart, type SankeyItem } from "../../src/charts/sankey-chart";
 import { Chip, ChipRow } from "../../src/components/quick";
-import { Body, Button, Screen, Title } from "../../src/components/ui";
+import { Body, Button, Screen } from "../../src/components/ui";
 import { newId } from "../../src/data/ids";
 import { sqlitePreferences } from "../../src/data/preferences";
 import { useLocalDatabase } from "../../src/data/provider";
@@ -200,8 +200,7 @@ export default function Reports() {
 
   if (database.status !== "ready" || !prefs) {
     return (
-      <Screen>
-        <Title>{t("tabs.reports")}</Title>
+      <Screen title={t("tabs.reports")}>
         <Body muted>{t("summary.unavailable")}</Body>
       </Screen>
     );
@@ -258,8 +257,7 @@ export default function Reports() {
   };
 
   return (
-    <Screen>
-      <Title>{t("tabs.reports")}</Title>
+    <Screen title={t("tabs.reports")}>
       <ScrollView ref={scroll} contentContainerStyle={{ gap: space.md, paddingBottom: space.xl }}>
         <TipCard db={database.status === "ready" ? database.db : null} tip="reports" />
         <ChipRow testID="report-months">

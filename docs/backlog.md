@@ -673,7 +673,7 @@ teléfono.
 - [x] Resumen con encabezado de patrimonio, tarjeta del asistente y cuentas agrupadas
 - [x] Íconos propios en las pestañas
 - [x] El recorrido guiado resalta las partes reales de la app (FIN-414 pasa de láminas a la app)
-- [ ] Llevar el encabezado y las tarjetas a Movimientos, Reportes, Presupuestos y Ajustes
+- [x] Llevar el encabezado azul a Movimientos, Reportes, Presupuestos y Ajustes
 
 **Hecho cuando:** La app se ve como una app de finanzas moderna y el recorrido enseña sobre las pantallas reales.
 

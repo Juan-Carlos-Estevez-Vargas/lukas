@@ -13,16 +13,57 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { CONTENT_MAX_WIDTH, isDesktop } from "../display/layout";
 import { useTheme } from "../theme/theme";
 
-export function Screen({ children }: { readonly children: ReactNode }) {
-  const { colors, space } = useTheme();
+export function Screen({
+  children,
+  title,
+}: {
+  readonly children: ReactNode;
+  /** Con título, la pantalla lleva el encabezado azul de las pestañas principales. */
+  readonly title?: string;
+}) {
+  const { colors, space, radius, fontWeight } = useTheme();
   const { width } = useWindowDimensions();
   // En escritorio el contenido va centrado y con ancho de lectura.
   const desktop = isDesktop(width)
     ? { width: "100%" as const, maxWidth: CONTENT_MAX_WIDTH, alignSelf: "center" as const }
     : null;
+  if (!title) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+        <View style={[{ flex: 1, padding: space.lg, gap: space.md }, desktop]}>{children}</View>
+      </SafeAreaView>
+    );
+  }
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={[{ flex: 1, padding: space.lg, gap: space.md }, desktop]}>{children}</View>
+    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.header }}>
+      <View
+        style={{
+          backgroundColor: colors.header,
+          paddingTop: space.md,
+          paddingBottom: space.lg,
+          borderBottomLeftRadius: radius.lg + 6,
+          borderBottomRightRadius: radius.lg + 6,
+        }}
+      >
+        <Text
+          accessibilityRole="header"
+          style={[
+            {
+              color: colors.onHeader,
+              fontSize: 26,
+              fontWeight: fontWeight.bold,
+              letterSpacing: -0.3,
+            },
+            { paddingHorizontal: space.lg },
+            desktop,
+          ]}
+        >
+          {title}
+        </Text>
+      </View>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <View style={[{ flex: 1, padding: space.lg, gap: space.md }, desktop]}>{children}</View>
+      </View>
     </SafeAreaView>
   );
 }
