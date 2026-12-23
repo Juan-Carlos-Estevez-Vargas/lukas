@@ -59,12 +59,14 @@ export function parseCaptchaMessage(data: unknown): CaptchaMessage | null {
  * Qué hacer con el captcha en la web. La app corre aislada (COEP) para SQLite y ahí el iframe de
  * Cloudflare no carga; la pantalla de entrada se sirve sin aislar, así que si se llegó a ella
  * navegando dentro de la app se recarga una vez. Si sigue aislada (servidor de desarrollo) se usa la
- * ventana emergente.
+ * ventana emergente. También si recargar borraría algo: en la web lo registrado sin sesión vive solo en
+ * memoria (FIN-417) y tiene que seguir ahí al entrar para subir a la cuenta.
  */
 export function webCaptchaPlan(
   isolated: boolean,
   alreadyReloaded: boolean,
+  keepPage = false,
 ): CaptchaMode | "reload" {
   if (!isolated) return "inline";
-  return alreadyReloaded ? "popup" : "reload";
+  return alreadyReloaded || keepPage ? "popup" : "reload";
 }

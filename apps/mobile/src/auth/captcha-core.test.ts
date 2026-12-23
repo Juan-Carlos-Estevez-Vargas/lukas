@@ -21,6 +21,11 @@ describe("captcha", () => {
     expect(webCaptchaPlan(true, true)).toBe("popup");
   });
 
+  it("no recarga la página si se perderían datos registrados sin sesión", () => {
+    expect(webCaptchaPlan(true, false, true)).toBe("popup");
+    expect(webCaptchaPlan(false, false, true)).toBe("inline");
+  });
+
   it("solo acepta mensajes de la página del captcha", () => {
     const token = "aaaa.bbbb.cccc";
     expect(parseCaptchaMessage(JSON.stringify({ type: "token", token }))).toEqual({
