@@ -28,6 +28,14 @@ export const es = {
   "signIn.acceptPrefix": "Autorizo el tratamiento de mis datos según la",
   "signIn.acceptAnd": "y acepto los",
   "signIn.footer": "Tus finanzas se guardan cifradas. Nunca te pediremos claves del banco.",
+  "signIn.continueAsGuest": "Seguir sin cuenta",
+  "signIn.guestData": "Lo que registraste sin cuenta se guardará en ella al entrar.",
+  "guest.title": "Estás usando Lukas sin cuenta",
+  "guest.body":
+    "Tus datos solo están en este teléfono: si lo pierdes, lo cambias o borras la app, se pierden.",
+  "guest.bodyWeb":
+    "Tus datos solo viven en esta pestaña y se borran al cerrarla. Inicia sesión para guardarlos.",
+  "guest.signIn": "Iniciar sesión",
   "summary.empty": "Aún no tienes movimientos. Aquí verás tu saldo y tus gastos del mes.",
   "transactions.empty": "Tus ingresos y gastos aparecerán aquí.",
   "budgets.empty": "Crea tu primer presupuesto para controlar tus gastos.",

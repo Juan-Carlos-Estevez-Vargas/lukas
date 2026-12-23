@@ -7,7 +7,6 @@ export default function OnboardingLayout() {
   const { state } = useSession();
   const { status } = useOnboarding();
   if (state.status === "loading" || status === "checking") return <Loading />;
-  if (state.status === "signedOut") return <Redirect href="/(auth)/sign-in" />;
   if (status !== "pending") return <Redirect href="/(tabs)" />;
   return <Stack screenOptions={{ headerShown: false }} />;
 }

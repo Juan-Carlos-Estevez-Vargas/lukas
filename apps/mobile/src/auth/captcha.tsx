@@ -10,10 +10,12 @@ export interface CaptchaProps {
   readonly lang: string;
   /** Token nuevo, o `null` cuando vence o falla. */
   readonly onToken: (token: string | null) => void;
+  /** En la web, no recargar la página: hay datos sin sesión que solo viven en memoria. */
+  readonly keepPage?: boolean;
 }
 
 /** En el teléfono la app nunca se aísla: no hay que recargar nada después de entrar. */
-export const leaveCaptchaPage = (): void => undefined;
+export const leaveCaptchaPage = (): boolean => false;
 
 /**
  * Turnstile en Android e iOS: la página de la web dentro de un WebView invisible. Solo crece si

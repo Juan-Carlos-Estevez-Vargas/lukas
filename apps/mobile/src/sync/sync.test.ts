@@ -150,6 +150,28 @@ describe("sincronización del teléfono", () => {
     expect((await syncStatus(b)).pending).toBe(0);
   });
 
+  it("lo registrado sin sesión se suma a una cuenta que ya tenía datos al entrar (FIN-417)", async () => {
+    const server = fakeServer();
+    const before = await phone();
+    const old = await withNequiAndExpense(before);
+    await syncNow(before, server.api, USER);
+
+    // Teléfono nuevo, usado sin cuenta: todo queda en la cola hasta que haya sesión.
+    const guest = await phone();
+    const mine = await withNequiAndExpense(guest);
+    expect((await syncStatus(guest)).pending).toBeGreaterThan(0);
+
+    await syncNow(guest, server.api, USER);
+    expect((await syncStatus(guest)).pending).toBe(0);
+    // Quedan los dos gastos y las categorías por defecto no se duplican.
+    for (const id of [old.expense, mine.expense]) {
+      expect(await count(guest, "transactions WHERE id = ?", id)).toBe(1);
+    }
+    expect(await count(guest, "categories WHERE id = 'default.mercado'")).toBe(1);
+    expect(await count(guest, "accounts")).toBe(2);
+    expect(server.records.has(`transactions:${mine.expense}`)).toBe(true);
+  });
+
   it("los cambios posteriores viajan con su versión y los borrados también", async () => {
     const server = fakeServer();
     const a = await phone();

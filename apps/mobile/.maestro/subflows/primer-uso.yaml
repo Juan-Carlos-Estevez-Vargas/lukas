@@ -1,28 +1,13 @@
-# Instalación limpia: entra con el código de prueba y termina el onboarding con Nequi y $150.000.
+# Instalación limpia: entra sin cuenta, termina el onboarding con Nequi y $150.000 y luego inicia
+# sesión desde la advertencia con el código de prueba (FIN-417).
 appId: co.lukas.app
 ---
 - launchApp:
     clearState: true
     clearKeychain: true
 - extendedWaitUntil:
-    visible: "Entra a Lukas"
-    timeout: 30000
-- tapOn:
-    id: "signin-email"
-- inputText: "e2e@lukas.test"
-- hideKeyboard
-# Autorización de datos (Ley 1581): sin ella no se envía el código.
-- tapOn:
-    id: "signin-accept"
-- tapOn: "Enviar código"
-- tapOn:
-    id: "signin-code"
-- inputText: "123456"
-- hideKeyboard
-- tapOn: "Entrar"
-- extendedWaitUntil:
     visible: "Tus finanzas, en tu teléfono"
-    timeout: 15000
+    timeout: 30000
 - tapOn: "Empezar"
 - tapOn: "Nequi"
 - tapOn:
@@ -37,3 +22,31 @@ appId: co.lukas.app
 - extendedWaitUntil:
     visible: "Patrimonio"
     timeout: 15000
+# Sin cuenta la advertencia queda visible y lleva a iniciar sesión.
+- assertVisible:
+    id: "guest-banner"
+- tapOn:
+    id: "guest-sign-in"
+- extendedWaitUntil:
+    visible: "Entra a Lukas"
+    timeout: 15000
+- assertVisible:
+    id: "signin-guest-data"
+- tapOn:
+    id: "signin-email"
+- inputText: "e2e@lukas.test"
+- hideKeyboard
+# Autorización de datos (Ley 1581): sin ella no se envía el código.
+- tapOn:
+    id: "signin-accept"
+- tapOn: "Enviar código"
+- tapOn:
+    id: "signin-code"
+- inputText: "123456"
+- hideKeyboard
+- tapOn: "Entrar"
+- extendedWaitUntil:
+    visible: "Patrimonio"
+    timeout: 15000
+- assertNotVisible:
+    id: "guest-banner"

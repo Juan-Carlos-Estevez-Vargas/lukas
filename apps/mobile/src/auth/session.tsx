@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { Platform } from "react-native";
 import { type AuthClient, createAuthClient } from "../api/auth-client";
 import { e2eAuthClient } from "../api/e2e-auth-client";
 import { apiUrl, e2eMode } from "../config";
@@ -61,6 +62,9 @@ export function SessionProvider({ children }: { readonly children: ReactNode }) 
   const signOut = useCallback(async () => {
     if (state.status === "signedIn") await client.signOut(state.token);
     await tokenStore.clear();
+    // En la web la base está en memoria con los datos de la cuenta: sin sesión la app sigue
+    // abierta (FIN-417), así que se recarga para no mostrarlos ni subirlos a otra cuenta.
+    if (Platform.OS === "web") return window.location.replace("/");
     setState({ status: "signedOut" });
   }, [client, state]);
 

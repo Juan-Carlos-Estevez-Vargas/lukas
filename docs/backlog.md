@@ -677,6 +677,16 @@ teléfono.
 
 **Hecho cuando:** La app se ve como una app de finanzas moderna y el recorrido enseña sobre las pantallas reales.
 
+#### FIN-417 · Usar la app sin iniciar sesión
+
+- Tipo: `feat` · Tamaño: M
+- [x] La app y el onboarding abren sin cuenta; los datos quedan en el dispositivo
+- [x] Advertencia fija mientras no hay sesión (en la web: se borran al cerrar la pestaña), con botón para entrar
+- [x] Al entrar, lo registrado sin sesión sube a la cuenta y se suma a lo que ya tenía (en la web sin recargar la página)
+- [x] Al cerrar sesión en la web se recarga para no dejar los datos de la cuenta en memoria
+
+**Hecho cuando:** Se puede registrar un gasto sin cuenta y aparece en la cuenta al iniciar sesión.
+
 ## F5 · Paso a servicios pagos (cuando haya presupuesto)
 
 Cada tarea es independiente; se hacen en el orden que permita el presupuesto.

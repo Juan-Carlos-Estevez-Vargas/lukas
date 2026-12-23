@@ -14,6 +14,8 @@ export interface CaptchaProps {
   readonly siteKey: string;
   readonly lang: string;
   readonly onToken: (token: string | null) => void;
+  /** No recargar la página: hay datos sin sesión que solo viven en memoria (FIN-417). */
+  readonly keepPage?: boolean;
 }
 
 interface TurnstileOptions {
@@ -65,18 +67,22 @@ const reloadedOnce = (): boolean => sessionStorage.getItem(RELOADED) === "1";
 
 /**
  * Después de entrar se vuelve a cargar la app aislada (COEP), que es lo que necesita SQLite. El token
- * de la sesión vive en `sessionStorage`, así que sobrevive a la recarga.
+ * de la sesión vive en `sessionStorage`, así que sobrevive a la recarga. Devuelve si recargó.
  */
-export const leaveCaptchaPage = (): void => {
-  if (!window.crossOriginIsolated) window.location.replace("/");
+export const leaveCaptchaPage = (): boolean => {
+  if (window.crossOriginIsolated) return false;
+  window.location.replace("/");
+  return true;
 };
 
 /**
  * Turnstile en la web, dentro de la pantalla y sin botón: corre solo al abrirla y únicamente se ve
  * si Cloudflare necesita que la persona toque la casilla (FIN-415).
  */
-export function Captcha({ siteKey, lang, onToken }: CaptchaProps) {
-  const [plan] = useState(() => webCaptchaPlan(window.crossOriginIsolated, reloadedOnce()));
+export function Captcha({ siteKey, lang, onToken, keepPage = false }: CaptchaProps) {
+  const [plan] = useState(() =>
+    webCaptchaPlan(window.crossOriginIsolated, reloadedOnce(), keepPage),
+  );
 
   useEffect(() => {
     if (plan === "reload") {

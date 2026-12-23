@@ -19,6 +19,7 @@ import { useLocalDatabase } from "../../src/data/provider";
 import { useI18n } from "../../src/i18n/i18n";
 import type { Translate } from "../../src/i18n/translator";
 import { rememberAcceptance } from "../../src/legal/consent";
+import { syncStatus } from "../../src/sync/sync";
 import { useTelemetry } from "../../src/telemetry/use-telemetry";
 import { useTheme } from "../../src/theme/theme";
 
@@ -61,6 +62,21 @@ export default function SignIn() {
   // Si la persona pide el código antes de que termine la verificación, se envía al terminar.
   const [waitingCaptcha, setWaitingCaptcha] = useState(false);
   const onCaptcha = useCallback((token: string | null) => setCaptchaToken(token), []);
+  // Lo registrado sin sesión (FIN-417) sube a la cuenta al entrar. En la web vive en memoria, así
+  // que el captcha no puede recargar la página. `null` mientras se averigua.
+  const [guestData, setGuestData] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (database.status === "opening") return;
+    if (database.status !== "ready") return setGuestData(false);
+    let active = true;
+    void syncStatus(database.db).then(
+      (s) => active && setGuestData(s.pending > 0),
+      () => active && setGuestData(false),
+    );
+    return () => {
+      active = false;
+    };
+  }, [database]);
 
   const sendCode = async () => {
     const address = email.trim().toLowerCase();
@@ -103,7 +119,8 @@ export default function SignIn() {
     if (database.status === "ready") await rememberAcceptance(database.db).catch(() => undefined);
     telemetry.track("signed_in");
     await signIn(result.value);
-    leaveCaptchaPage();
+    // Sin recargar si hay datos sin sesión: primero tienen que subir a la cuenta.
+    if (!guestData) leaveCaptchaPage();
   };
 
   const link = (label: string, href: "/legal/privacy" | "/legal/terms") => (
@@ -213,6 +230,19 @@ export default function SignIn() {
               >
                 {step === "email" ? t("signIn.subtitle") : t("signIn.codeSentTo", { email })}
               </Text>
+              {guestData ? (
+                <Text
+                  testID="signin-guest-data"
+                  style={{
+                    color: colors.text,
+                    fontSize: fontSize.caption + 1,
+                    lineHeight: (fontSize.caption + 1) * 1.45,
+                    textAlign: "center",
+                  }}
+                >
+                  {t("signIn.guestData")}
+                </Text>
+              ) : null}
             </View>
 
             {step === "email" ? (
@@ -275,9 +305,23 @@ export default function SignIn() {
                   onPress={sendCode}
                   busy={busy || waitingCaptcha}
                 />
-                {siteKey ? (
-                  <Captcha key={captchaRound} siteKey={siteKey} lang={locale} onToken={onCaptcha} />
+                {siteKey && guestData !== null ? (
+                  <Captcha
+                    key={captchaRound}
+                    siteKey={siteKey}
+                    lang={locale}
+                    onToken={onCaptcha}
+                    keepPage={guestData}
+                  />
                 ) : null}
+                <Button
+                  variant="plain"
+                  label={t("signIn.continueAsGuest")}
+                  onPress={() => {
+                    // Con datos sin sesión en memoria (web) nunca se recarga: se perderían.
+                    if (guestData || !leaveCaptchaPage()) router.replace("/");
+                  }}
+                />
               </View>
             ) : (
               <View style={{ gap: space.md }}>
