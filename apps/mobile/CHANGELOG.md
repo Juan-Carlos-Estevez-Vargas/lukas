@@ -1,5 +1,15 @@
 # @lukas/mobile
 
+## 0.9.0
+
+### Minor Changes
+
+- 38df952: La app se puede usar sin iniciar sesión: los datos quedan en el dispositivo con una advertencia visible y suben a la cuenta al entrar (FIN-417).
+
+### Patch Changes
+
+- 0654a75: Movimientos, Reportes, Presupuestos y Ajustes llevan el mismo encabezado azul del Resumen.
+
 ## 0.8.0
 
 ### Minor Changes
