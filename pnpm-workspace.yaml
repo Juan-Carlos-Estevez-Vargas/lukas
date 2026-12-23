@@ -9,8 +9,9 @@ minimumReleaseAge: 20160
 # corrigen avisos de OSV (cross-spawn GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh y GHSA-w3gc-668g-rf8f;
 # minimatch GHSA-3924-r96c-gp9w) y todavía no cumplían los 14 días. Quitar después del 14 de diciembre.
 minimumReleaseAgeExclude:
-  - cross-spawn@7.1.1
-  - minimatch@11.0.10
+  # hono 4.13.26 corrige GHSA-fchq-xxfc-3c5m; publicada el 12 dic, excepción aprobada por el
+  # dueño el 22 dic. Quitar desde el 26 dic.
+  - hono@4.13.26
 # Rechaza actualizaciones que pierdan la procedencia verificada de versiones anteriores.
 trustPolicy: no-downgrade
 # Excepción aprobada por el dueño el 19 de noviembre de 2026, solo para esta versión exacta:
@@ -47,3 +48,12 @@ overrides:
   "vite@>=8.0.0 <8.3.7": 8.3.7
   "semver@>=7.0.0 <7.8.6": 7.8.6
   "css-what@<8.1.0": 8.1.0
+  # domutils de css-select (react-native-svg), plist de simple-plist (Expo, compilación) y
+  # es-toolkit de commitlint (solo CI): GHSA-42h4-gpjh-8xhf, GHSA-5pwf-qwq7-cwxj,
+  # GHSA-67qx-9g9r-35qr, GHSA-f3vc-4w2g-4762, GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w,
+  # GHSA-rwwr-mcmf-whxp y GHSA-mc5p-3gj7-h877.
+  "domutils@<4.1.0": 4.1.0
+  "plist@<5.0.1": 5.0.1
+  "es-toolkit@<1.53.1": 1.53.1
+  # hono del SDK de MCP (packages/ai-tools): GHSA-fchq-xxfc-3c5m.
+  "hono@<4.13.26": 4.13.26
