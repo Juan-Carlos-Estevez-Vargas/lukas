@@ -5,13 +5,6 @@ packages:
 # Protección de la cadena de suministro
 # Solo instala versiones con al menos 14 días de publicadas.
 minimumReleaseAge: 20160
-# Excepción aprobada por el dueño el 7 de diciembre de 2026, solo para estas versiones exactas:
-# corrigen avisos de OSV (cross-spawn GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh y GHSA-w3gc-668g-rf8f;
-# minimatch GHSA-3924-r96c-gp9w) y todavía no cumplían los 14 días. Quitar después del 14 de diciembre.
-minimumReleaseAgeExclude:
-  # hono 4.13.26 corrige GHSA-fchq-xxfc-3c5m; publicada el 12 dic, excepción aprobada por el
-  # dueño el 22 dic. Quitar desde el 26 dic.
-  - hono@4.13.26
 # Rechaza actualizaciones que pierdan la procedencia verificada de versiones anteriores.
 trustPolicy: no-downgrade
 # Excepción aprobada por el dueño el 19 de noviembre de 2026, solo para esta versión exacta:
