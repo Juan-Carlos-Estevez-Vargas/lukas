@@ -7,11 +7,6 @@ packages:
 minimumReleaseAge: 20160
 # Rechaza actualizaciones que pierdan la procedencia verificada de versiones anteriores.
 trustPolicy: no-downgrade
-# Excepción aprobada por el dueño el 19 de noviembre de 2026, solo para esta versión exacta:
-# react-native-web → fbjs trae ua-parser-js@1.0.41, publicada sin la procedencia que sí tenía
-# una versión anterior. Revisar al actualizar react-native-web y quitarla si deja de hacer falta.
-trustPolicyExclude:
-  - ua-parser-js@1.0.41
 # Las dependencias transitivas solo pueden venir del registro, no de git ni URLs.
 blockExoticSubdeps: true
 
@@ -24,17 +19,21 @@ overrides:
   # Las herramientas de Expo (@expo/cli y @expo/fingerprint, solo de compilación) traen glob y
   # minimatch con avisos (GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249, GHSA-qxr8-q827-836c,
   # GHSA-c6wh-w8c3-cv3g, GHSA-cf2h-pxjq-68xw y GHSA-c859-jr93-m5j4). Quitar cuando Expo los actualice.
-  "@expo/cli>glob": 14.0.6
-  "@expo/fingerprint>glob": 14.0.6
-  "glob>minimatch": 11.0.10
-  "@expo/fingerprint>minimatch": 11.0.10
+  # El 2 de enero de 2027 se subieron a 14.0.9 y 11.0.17 por GHSA-c2rc-mfgr-7g6v, GHSA-hp5p-9wvv-f553,
+  # GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8 y GHSA-x3pc-7mcg-p4r2.
+  "@expo/cli>glob": 14.0.9
+  "@expo/fingerprint>glob": 14.0.9
+  "glob>minimatch": 11.0.17
+  "@expo/fingerprint>minimatch": 11.0.17
   # cross-spawn de @changesets/cli (solo CI): GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh y GHSA-w3gc-668g-rf8f.
   "cross-spawn@>=7.0.0 <7.1.1": 7.1.1
   # ws de miniflare (wrangler) y del servidor de desarrollo de React Native: GHSA-37g9-w4hg-h9qr.
-  "ws@>=8.0.0 <8.23.0": 8.23.0
-  "ws@>=7.0.0 <7.5.14": 7.5.14
+  # El 2 de enero de 2027, 8.23.4 y 7.5.16 por los avisos nuevos de ws.
+  "ws@>=8.0.0 <8.23.4": 8.23.4
+  "ws@>=7.0.0 <7.5.16": 7.5.16
   # node-forge de @expo/cli (GHSA-w73w-hhm4-q25p) y terser de vite (GHSA-6jpm-p5cq-9q44).
-  "@expo/cli>node-forge": 1.4.4
+  # 1.4.5 desde el 2 de enero de 2027 (GHSA-3749-gxg9-4qm7, GHSA-fmgx-xj44-xhxr y otros).
+  "@expo/cli>node-forge": 1.4.5
   "terser@>=5.0.0 <5.51.3": 5.51.3
   # vite de vitest (GHSA-p4f5-76q4-ffq7), semver (GHSA-rfgr-cjwv-66j6) y css-what de
   # react-native-svg > css-select (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff).
@@ -50,3 +49,7 @@ overrides:
   "es-toolkit@<1.53.1": 1.53.1
   # hono del SDK de MCP (packages/ai-tools): GHSA-fchq-xxfc-3c5m.
   "hono@<4.13.26": 4.13.26
+  # js-yaml (GHSA-2xrw-5p2q-h55j) y ua-parser-js de fbjs (react-native-web).
+  "js-yaml@>=3.0.0 <3.15.3": 3.15.3
+  "js-yaml@>=4.0.0 <4.3.3": 4.3.3
+  "ua-parser-js@>=1.0.0 <1.0.42": 1.0.42
