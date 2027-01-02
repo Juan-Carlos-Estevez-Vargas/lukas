@@ -11,7 +11,7 @@ import {
   fiftyThirtyTwenty,
 } from "../../src/budgets/budgets";
 import { Progress } from "../../src/components/progress";
-import { Body, Button, Screen, Title } from "../../src/components/ui";
+import { Body, Button, Screen, Section, SectionLabel, Surface } from "../../src/components/ui";
 import { newId } from "../../src/data/ids";
 import { useLocalDatabase } from "../../src/data/provider";
 import { useDiscreet } from "../../src/display/discreet";
@@ -60,9 +60,14 @@ export default function Budgets() {
     <Screen title={t("tabs.budgets")}>
       <ScrollView contentContainerStyle={{ gap: 16 }}>
         <TipCard db={db} tip="budgets" />
-        {views.length === 0 ? <Body muted>{t("budgets.empty")}</Body> : null}
+        <SectionLabel>{t("budgets.section.budgets")}</SectionLabel>
+        {views.length === 0 ? (
+          <Surface>
+            <Body muted>{t("budgets.empty")}</Body>
+          </Surface>
+        ) : null}
         {views.map(({ budget, category, status }) => (
-          <View key={budget.id} style={{ gap: 6 }}>
+          <Surface key={budget.id}>
             <Body>
               {`${category ? `${category.icon ?? ""} ${category.name}`.trim() : t("budgets.general")} · ${t(`budgets.period.${budget.period}`)}`}
             </Body>
@@ -84,68 +89,76 @@ export default function Budgets() {
                 void archiveBudget(db, budget.id, { newId, now: () => new Date() }).then(load)
               }
             />
-          </View>
+          </Surface>
         ))}
         <Button label={t("budgets.new")} onPress={() => router.push("/budgets/new")} />
 
-        <Title>{t("goals.title")}</Title>
-        {goals.length === 0 ? <Body muted>{t("goals.empty")}</Body> : null}
-        {goals.map(({ goal, progress }) => (
-          <Pressable
-            key={goal.id}
-            accessibilityRole="button"
-            onPress={() => router.push({ pathname: "/goals/[id]", params: { id: goal.id } })}
-            style={{ gap: 6 }}
-          >
-            <Body>{goal.icon ? `${goal.icon} ${goal.name}` : goal.name}</Body>
-            <Progress percent={progress.percent} level={progress.overdue ? "warning" : "ok"} />
-            <Body muted>{goalLine(progress, t, money)}</Body>
-          </Pressable>
-        ))}
-        <Button label={t("goals.new")} variant="plain" onPress={() => router.push("/goals/new")} />
+        <Section label={t("goals.title")}>
+          {goals.length === 0 ? <Body muted>{t("goals.empty")}</Body> : null}
+          {goals.map(({ goal, progress }) => (
+            <Pressable
+              key={goal.id}
+              accessibilityRole="button"
+              onPress={() => router.push({ pathname: "/goals/[id]", params: { id: goal.id } })}
+              style={{ gap: 6, paddingVertical: 4 }}
+            >
+              <Body>{goal.icon ? `${goal.icon} ${goal.name}` : goal.name}</Body>
+              <Progress percent={progress.percent} level={progress.overdue ? "warning" : "ok"} />
+              <Body muted>{goalLine(progress, t, money)}</Body>
+            </Pressable>
+          ))}
+          <Button
+            label={t("goals.new")}
+            variant="plain"
+            onPress={() => router.push("/goals/new")}
+          />
+        </Section>
 
-        <Title>{t("budgets.rule.title")}</Title>
-        <Body muted>{t("budgets.rule.body")}</Body>
-        {rule && rule.income.amountMinor > 0n ? (
-          <>
-            <Body>{t("budgets.rule.income", { amount: money(rule.income) })}</Body>
-            {BUDGET_GROUPS.map((g) => {
-              const percent = percentOf(rule.actual[g], rule.targets[g]);
-              // En ahorro, quedarse corto es lo malo; en necesidades y gustos, pasarse.
-              const level: BudgetLevel =
-                g === "savings"
-                  ? percent >= 100
-                    ? "ok"
-                    : "warning"
-                  : percent >= 100
-                    ? "over"
-                    : percent >= 80
-                      ? "warning"
-                      : "ok";
-              return (
-                <View key={g} style={{ gap: 6 }}>
-                  <Body>
-                    {`${t(`budgets.group.${g}`)}: ${t("budgets.rule.row", {
-                      actual: money(rule.actual[g]),
-                      target: money(rule.targets[g]),
-                    })}`}
-                  </Body>
-                  <Progress percent={Math.max(percent, 0)} level={level} />
-                </View>
-              );
-            })}
-            {!rule.unassigned.isZero() ? (
-              <Body muted>{t("budgets.rule.unassigned", { amount: money(rule.unassigned) })}</Body>
-            ) : null}
-          </>
-        ) : (
-          <Body muted>{t("budgets.rule.noIncome")}</Body>
-        )}
-        <Button
-          label={t("budgets.groups.manage")}
-          variant="plain"
-          onPress={() => router.push("/budgets/groups")}
-        />
+        <Section label={t("budgets.rule.title")}>
+          <Body muted>{t("budgets.rule.body")}</Body>
+          {rule && rule.income.amountMinor > 0n ? (
+            <>
+              <Body>{t("budgets.rule.income", { amount: money(rule.income) })}</Body>
+              {BUDGET_GROUPS.map((g) => {
+                const percent = percentOf(rule.actual[g], rule.targets[g]);
+                // En ahorro, quedarse corto es lo malo; en necesidades y gustos, pasarse.
+                const level: BudgetLevel =
+                  g === "savings"
+                    ? percent >= 100
+                      ? "ok"
+                      : "warning"
+                    : percent >= 100
+                      ? "over"
+                      : percent >= 80
+                        ? "warning"
+                        : "ok";
+                return (
+                  <View key={g} style={{ gap: 6 }}>
+                    <Body>
+                      {`${t(`budgets.group.${g}`)}: ${t("budgets.rule.row", {
+                        actual: money(rule.actual[g]),
+                        target: money(rule.targets[g]),
+                      })}`}
+                    </Body>
+                    <Progress percent={Math.max(percent, 0)} level={level} />
+                  </View>
+                );
+              })}
+              {!rule.unassigned.isZero() ? (
+                <Body muted>
+                  {t("budgets.rule.unassigned", { amount: money(rule.unassigned) })}
+                </Body>
+              ) : null}
+            </>
+          ) : (
+            <Body muted>{t("budgets.rule.noIncome")}</Body>
+          )}
+          <Button
+            label={t("budgets.groups.manage")}
+            variant="plain"
+            onPress={() => router.push("/budgets/groups")}
+          />
+        </Section>
       </ScrollView>
     </Screen>
   );
