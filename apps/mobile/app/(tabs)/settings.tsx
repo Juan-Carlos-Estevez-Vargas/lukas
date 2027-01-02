@@ -7,7 +7,7 @@ import { useSession } from "../../src/auth/session";
 import { forgetEntitlements } from "../../src/billing/entitlements";
 import { useEntitlements } from "../../src/billing/use-entitlements";
 import { notificationReader } from "../../src/capture/reader";
-import { Body, Button, Screen, Toggle } from "../../src/components/ui";
+import { Body, Button, Screen, Section, Toggle } from "../../src/components/ui";
 import { apiUrl, e2eMode } from "../../src/config";
 import { useLocalDatabase } from "../../src/data/provider";
 import { useDiscreet } from "../../src/display/discreet";
@@ -70,152 +70,209 @@ export default function Settings() {
     <Screen title={t("tabs.settings")}>
       <ScrollView contentContainerStyle={{ gap: 16 }} keyboardShouldPersistTaps="handled">
         <TipCard db={db} tip="settings" />
-        <Toggle label={t("settings.discreet")} value={discreet} onChange={setDiscreet} />
-        {security.available ? (
-          <Toggle
-            label={t("security.screenshots")}
-            value={security.screenshotsAllowed}
-            onChange={security.setScreenshotsAllowed}
-          />
-        ) : null}
-        {db && !e2eMode ? (
-          <>
-            <Toggle
-              label={t("telemetry.setting")}
-              value={telemetry.enabled}
-              onChange={telemetry.setEnabled}
-            />
-            <Body muted>{t("telemetry.help")}</Body>
-          </>
-        ) : null}
-        {db ? (
-          <Toggle
-            label={t("assistant.setting")}
-            value={assistant}
-            onChange={(on) => {
-              // Encenderlo pasa por la explicación de qué datos usa; apagarlo es inmediato.
-              if (on) {
-                router.push("/assistant");
-                return;
-              }
-              setAssistant(false);
-              void setAssistantEnabled(db, false);
-            }}
-          />
-        ) : null}
-        {db && pushTokenSource.available && session.status === "signedIn" ? (
-          <Toggle
-            label={t("notifications.weekly")}
-            value={weekly}
-            onChange={(on) => {
-              if (weeklyBusy) return;
-              setWeeklyBusy(true);
-              setWeeklyNote(null);
-              void setWeeklySummary(
-                db,
-                { source: pushTokenSource, client: devices, session: session.token },
-                on,
-              )
-                .then((result) => {
-                  if (result === "on" || result === "off") setWeekly(result === "on");
-                  else setWeeklyNote(result);
-                })
-                .finally(() => setWeeklyBusy(false));
-            }}
-          />
-        ) : null}
-        {weeklyNote ? (
-          <Body tone="error">
-            {t(weeklyNote === "denied" ? "notifications.denied" : "notifications.offline")}
-          </Body>
-        ) : null}
-        {db && assistant ? (
-          <Button
-            label={t("assistant.open")}
-            variant="plain"
-            onPress={() => router.push("/assistant")}
-          />
-        ) : null}
-        {reminders.available ? (
-          <Toggle
-            label={t("card.reminders")}
-            value={reminders.enabled}
-            onChange={(on) => void reminders.setEnabled(on).then((ok) => setReminderError(!ok))}
-          />
-        ) : null}
-        {reminderError ? <Body tone="error">{t("card.reminders.denied")}</Body> : null}
 
-        {lockStore.available ? (
-          <>
-            <Body muted>{t(lock.status === "off" ? "settings.lock.off" : "settings.lock.on")}</Body>
-            {lock.status === "off" && !settingPin ? (
-              <Button
-                label={t("settings.lock.enable")}
-                variant="plain"
-                onPress={() => setSettingPin(true)}
+        <Section label={t("settings.section.privacy")}>
+          <Toggle label={t("settings.discreet")} value={discreet} onChange={setDiscreet} />
+          {security.available ? (
+            <Toggle
+              label={t("security.screenshots")}
+              value={security.screenshotsAllowed}
+              onChange={security.setScreenshotsAllowed}
+            />
+          ) : null}
+          {db && !e2eMode ? (
+            <>
+              <Toggle
+                label={t("telemetry.setting")}
+                value={telemetry.enabled}
+                onChange={telemetry.setEnabled}
+              />
+              <Body muted>{t("telemetry.help")}</Body>
+            </>
+          ) : null}
+          {lockStore.available ? (
+            <>
+              <Body muted>
+                {t(lock.status === "off" ? "settings.lock.off" : "settings.lock.on")}
+              </Body>
+              {lock.status === "off" && !settingPin ? (
+                <Button
+                  label={t("settings.lock.enable")}
+                  variant="plain"
+                  onPress={() => setSettingPin(true)}
+                />
+              ) : null}
+              {settingPin ? (
+                <PinSetup
+                  submitLabel={t("settings.lock.save")}
+                  onDone={() => setSettingPin(false)}
+                />
+              ) : null}
+              {lock.status === "unlocked" ? (
+                <Button
+                  label={t("settings.lock.disable")}
+                  variant="plain"
+                  onPress={() => void lock.disable()}
+                />
+              ) : null}
+            </>
+          ) : null}
+        </Section>
+
+        {db || reminders.available ? (
+          <Section label={t("settings.section.assistant")}>
+            {db ? (
+              <Toggle
+                label={t("assistant.setting")}
+                value={assistant}
+                onChange={(on) => {
+                  // Encenderlo pasa por la explicación de qué datos usa; apagarlo es inmediato.
+                  if (on) {
+                    router.push("/assistant");
+                    return;
+                  }
+                  setAssistant(false);
+                  void setAssistantEnabled(db, false);
+                }}
               />
             ) : null}
-            {settingPin ? (
-              <PinSetup submitLabel={t("settings.lock.save")} onDone={() => setSettingPin(false)} />
-            ) : null}
-            {lock.status === "unlocked" ? (
+            {db && assistant ? (
               <Button
-                label={t("settings.lock.disable")}
+                label={t("assistant.open")}
                 variant="plain"
-                onPress={() => void lock.disable()}
+                onPress={() => router.push("/assistant")}
               />
             ) : null}
-          </>
+            {db && pushTokenSource.available && session.status === "signedIn" ? (
+              <Toggle
+                label={t("notifications.weekly")}
+                value={weekly}
+                onChange={(on) => {
+                  if (weeklyBusy) return;
+                  setWeeklyBusy(true);
+                  setWeeklyNote(null);
+                  void setWeeklySummary(
+                    db,
+                    { source: pushTokenSource, client: devices, session: session.token },
+                    on,
+                  )
+                    .then((result) => {
+                      if (result === "on" || result === "off") setWeekly(result === "on");
+                      else setWeeklyNote(result);
+                    })
+                    .finally(() => setWeeklyBusy(false));
+                }}
+              />
+            ) : null}
+            {weeklyNote ? (
+              <Body tone="error">
+                {t(weeklyNote === "denied" ? "notifications.denied" : "notifications.offline")}
+              </Body>
+            ) : null}
+            {reminders.available ? (
+              <Toggle
+                label={t("card.reminders")}
+                value={reminders.enabled}
+                onChange={(on) => void reminders.setEnabled(on).then((ok) => setReminderError(!ok))}
+              />
+            ) : null}
+            {reminderError ? <Body tone="error">{t("card.reminders.denied")}</Body> : null}
+          </Section>
         ) : null}
 
         {database.status === "ready" ? (
-          <>
+          <Section label={t("settings.section.data")}>
             <Body muted>{syncLine}</Body>
             <Button label={t("sync.now")} variant="plain" busy={sync.syncing} onPress={sync.sync} />
-          </>
+            <Button
+              label={t("backup.manage")}
+              variant="plain"
+              onPress={() => router.push("/backup")}
+            />
+            <Button
+              label={t("import.manage")}
+              variant="plain"
+              onPress={() => router.push("/import")}
+            />
+            {notificationReader ? (
+              <Button
+                label={t("capture.manage")}
+                variant="plain"
+                onPress={() => router.push("/capture")}
+              />
+            ) : null}
+            <Button
+              label={t("recurring.manage")}
+              variant="plain"
+              onPress={() => router.push("/recurring")}
+            />
+            <Button
+              label={t("categories.manage")}
+              variant="plain"
+              onPress={() => router.push("/categories")}
+            />
+            <Button
+              label={t("settings.sample.remove")}
+              variant="plain"
+              onPress={() => void removeSampleData(database.db)}
+            />
+          </Section>
         ) : null}
-        {database.status === "ready" ? (
+
+        <Section label={t("settings.section.tools")}>
           <Button
-            label={t("backup.manage")}
+            label={t("settings.debts")}
             variant="plain"
-            onPress={() => router.push("/backup")}
+            onPress={() => router.push("/debts")}
           />
-        ) : null}
-        {database.status === "ready" ? (
           <Button
-            label={t("import.manage")}
+            label={t("settings.taxes")}
             variant="plain"
-            onPress={() => router.push("/import")}
+            onPress={() => router.push("/taxes")}
           />
-        ) : null}
-        {database.status === "ready" && notificationReader ? (
           <Button
-            label={t("capture.manage")}
+            label={t("settings.investments")}
             variant="plain"
-            onPress={() => router.push("/capture")}
+            onPress={() => router.push("/investments")}
           />
-        ) : null}
-        {database.status === "ready" ? (
+        </Section>
+
+        <Section label={t("settings.section.account")}>
+          <Body muted>{t("settings.plan", { plan: t(`plan.${entitlements.plan}`) })}</Body>
           <Button
-            label={t("recurring.manage")}
+            label={t("settings.plans")}
             variant="plain"
-            onPress={() => router.push("/recurring")}
+            onPress={() => router.push("/premium")}
           />
-        ) : null}
-        {database.status === "ready" ? (
           <Button
-            label={t("categories.manage")}
+            label={t("settings.feedback")}
             variant="plain"
-            onPress={() => router.push("/categories")}
+            onPress={() => router.push("/feedback")}
           />
-        ) : null}
-        {database.status === "ready" ? (
+          {db ? (
+            <Button
+              label={t("tutorial.restart")}
+              variant="plain"
+              onPress={() =>
+                void restartTutorial(db).then(
+                  () => {
+                    setTutorialNote(true);
+                    // El recorrido va sobre el Resumen: se vuelve a él y arranca ahí.
+                    router.navigate("/(tabs)");
+                    setTimeout(startTour, 300);
+                  },
+                  () => undefined,
+                )
+              }
+            />
+          ) : null}
+          {tutorialNote ? <Body muted>{t("tutorial.restarted")}</Body> : null}
           <Button
-            label={t("settings.sample.remove")}
+            label={t("settings.deleteAccount")}
             variant="plain"
-            onPress={() => void removeSampleData(database.db)}
+            onPress={() => router.push("/account/delete")}
           />
-        ) : null}
+        </Section>
 
         <Button
           label={t("settings.signOut")}
@@ -232,47 +289,6 @@ export default function Settings() {
                 : Promise.resolve();
             void forget.then(() => signOut());
           }}
-        />
-        <Body muted>{t("settings.plan", { plan: t(`plan.${entitlements.plan}`) })}</Body>
-        <Button label={t("settings.debts")} variant="plain" onPress={() => router.push("/debts")} />
-        <Button label={t("settings.taxes")} variant="plain" onPress={() => router.push("/taxes")} />
-        <Button
-          label={t("settings.investments")}
-          variant="plain"
-          onPress={() => router.push("/investments")}
-        />
-        <Button
-          label={t("settings.plans")}
-          variant="plain"
-          onPress={() => router.push("/premium")}
-        />
-        <Button
-          label={t("settings.feedback")}
-          variant="plain"
-          onPress={() => router.push("/feedback")}
-        />
-        {db ? (
-          <Button
-            label={t("tutorial.restart")}
-            variant="plain"
-            onPress={() =>
-              void restartTutorial(db).then(
-                () => {
-                  setTutorialNote(true);
-                  // El recorrido va sobre el Resumen: se vuelve a él y arranca ahí.
-                  router.navigate("/(tabs)");
-                  setTimeout(startTour, 300);
-                },
-                () => undefined,
-              )
-            }
-          />
-        ) : null}
-        {tutorialNote ? <Body muted>{t("tutorial.restarted")}</Body> : null}
-        <Button
-          label={t("settings.deleteAccount")}
-          variant="plain"
-          onPress={() => router.push("/account/delete")}
         />
         <Body muted>
           {t("settings.version", { version: Constants.expoConfig?.version ?? "?" })}

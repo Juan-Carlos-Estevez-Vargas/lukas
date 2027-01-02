@@ -674,6 +674,7 @@ teléfono.
 - [x] Íconos propios en las pestañas
 - [x] El recorrido guiado resalta las partes reales de la app (FIN-414 pasa de láminas a la app)
 - [x] Llevar el encabezado azul a Movimientos, Reportes, Presupuestos y Ajustes
+- [x] Agrupar Presupuestos y Ajustes en tarjetas con nombre (privacidad, asistente, datos, herramientas, cuenta)
 
 **Hecho cuando:** La app se ve como una app de finanzas moderna y el recorrido enseña sobre las pantallas reales.
 

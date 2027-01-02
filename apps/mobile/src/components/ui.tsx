@@ -349,3 +349,39 @@ export function Choice({
     </Pressable>
   );
 }
+
+/** La etiqueta pequeña que encabeza un grupo de tarjetas. */
+export function SectionLabel({ children }: { readonly children: string }) {
+  const { colors, fontSize, fontWeight, space } = useTheme();
+  return (
+    <Text
+      accessibilityRole="header"
+      style={{
+        color: colors.textMuted,
+        fontSize: fontSize.caption + 1,
+        fontWeight: fontWeight.bold,
+        letterSpacing: 0.4,
+        paddingHorizontal: space.xs,
+      }}
+    >
+      {children.toUpperCase()}
+    </Text>
+  );
+}
+
+/** Un grupo con nombre: la etiqueta encima y el contenido en una tarjeta blanca. */
+export function Section({
+  label,
+  children,
+}: {
+  readonly label: string;
+  readonly children: ReactNode;
+}) {
+  const { space } = useTheme();
+  return (
+    <View style={{ gap: space.sm }}>
+      <SectionLabel>{label}</SectionLabel>
+      <Surface>{children}</Surface>
+    </View>
+  );
+}
